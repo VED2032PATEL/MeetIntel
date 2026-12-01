@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+.media-form { padding: clamp(16px,3vw,28px); }
+.media-form h2, .media-form legend, .media-form summary { margin-bottom: 12px; font-weight: 650; }
+.media-form fieldset { min-width: 0; margin-bottom: 22px; }
+.media-form .fields { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:14px; margin:14px 0; }
+.fields label { display:grid; gap:5px; color:#334f63; font-size:.9rem; font-weight:550; }
+.fields input, .fields select { min-width:0; border:1px solid #bacbd7; border-radius:6px; padding:9px; color:#16344b; background:white; }
+.drop-zone { position:relative; display:flex; align-items:center; flex-direction:column; gap:7px; text-align:center; padding:28px 12px; border:1px dashed #829db1; border-radius:8px; background:#f4f8fb; cursor:pointer; overflow-wrap:anywhere; }
+.drop-zone input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.drop-zone:focus-within, .drop-zone.dragging { outline:3px solid #397798; }
+.drop-zone svg { color:#346588; }
+.drop-zone small, .consent-box p { color:#4e6679; }
+.consent-box,.notice { background:#f2f6f9; padding:12px; border-radius:6px; margin:12px 0; }
+.consent-box input { accent-color:#245674; }
+.consent-box p { margin:5px 0 0; font-size:.88rem; }
+.media-form audio,.job-status progress { width:100%; }
+.job-status { padding:14px 0; }
+.job-status>div:first-child,.cleanup { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+.job-status progress { accent-color:#345f7b; height:9px; display:block; margin:9px 0; }
+.secondary,.timestamp { color:#23577c; border:1px solid #c4d2de; border-radius:5px; padding:5px 10px; }
+.remove { color:#803830; margin:18px 0; text-decoration:underline; }
+.transcript li { display:flex; align-items:baseline; gap:14px; padding:10px 3px; border-top:1px solid #dbe3e8; }
+.transcript .current { background:#eef5f9; }
+.timestamp { font-variant-numeric:tabular-nums; }
+.media-form summary { cursor:pointer; }
+.library-list a { color:#23577c; text-decoration:underline; }
+
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #182f43;

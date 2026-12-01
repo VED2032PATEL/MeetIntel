@@ -7,7 +7,7 @@ export function Layout({ children, connection }: { children: ReactNode; connecti
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const page = links.find(link => link.path === location.pathname)?.label || "Page unavailable";
+  const page = links.find(link => link.path === location.pathname)?.label || (location.pathname.startsWith("/recordings/") ? "Recording" : "Page unavailable");
   useEffect(() => { document.title = page + " · MeetIntel"; setOpen(false); }, [page]);
   useEffect(() => {
     function escape(e: KeyboardEvent) {

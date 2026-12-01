@@ -8,9 +8,10 @@ import { Dashboard } from "./pages/Dashboard";
 import { Settings } from "./pages/Settings";
 import { Collection } from "./pages/Collection";
 import "./styles.css";
+import { Upload } from "./pages/Upload";
+import { RecordingDetail } from "./pages/RecordingDetail";
 
 const planned: Record<string, string> = {
-  "/upload": "Audio and video import",
   "/live": "Microphone capture and live transcription",
   "/search": "Hybrid search and source-grounded answers",
   "/study-tools": "Quizzes, flashcards and mind maps",
@@ -31,6 +32,8 @@ function App() {
     {connection !== "connecting" && <><p>Start the local backend and check the connection again.</p><button className="primary" onClick={() => void refresh()}>Check connection</button></>}</section>;
   return <Layout connection={connection}>{error && <p className="error" role="alert">{error}</p>}<Routes>
     <Route path="/" element={data ? <Dashboard data={data} act={act} busy={busy}/> : offline}/>
+    <Route path="/upload" element={data ? <Upload/> : offline}/>
+    <Route path="/recordings/:id" element={data ? <RecordingDetail/> : offline}/>
     <Route path="/settings" element={data ? <Settings d={data.diagnostics} act={act} busy={busy}/> : offline}/>
     {(["recordings", "documents"] as const).map(kind => <Route path={"/" + kind} key={kind} element={data ? <Collection kind={kind} library={data[kind]}/> : offline}/>)}
     {links.filter(link => planned[link.path]).map(({ path, label, icon: Icon }) => <Route path={path} key={path} element={<>

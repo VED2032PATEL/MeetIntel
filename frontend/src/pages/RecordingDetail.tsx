@@ -1,0 +1,189 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  defaults,
+  getRecording,
+  removeRecording,
+  startTranscription,
+  timecode,
+  type Recording,
+} from "../services/recordings";
+import { TranscriptionFields } from "../components/TranscriptionFields";
+import { ProcessingJob } from "../components/ProcessingJob";
+
+export function RecordingDetail() {
+  const id = Number(useParams().id),
+    go = useNavigate(),
+    player = useRef<HTMLAudioElement>(null);
+  const [row, setRow] = useState<Recording | null>(null),
+    [error, setError] = useState(""),
+    [options, setOptions] = useState(defaults);
+  const [now, setNow] = useState(0),
+    [busy, setBusy] = useState(false);
+  const refresh = useCallback(async () => {
+    try {
+      setRow(await getRecording(id));
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [id]);
+  const job = row?.jobs[0];
+  const active = job?.state === "queued" || job?.state === "processing";
+  useEffect(() => {
+    setRow(null);
+    void refresh();
+  }, [refresh]);
+  useEffect(() => {
+    if (active) {
+      const timer = setInterval(() => void refresh(), 1500);
+      return () => clearInterval(timer);
+    }
+  }, [active, refresh]);
+  async function run(task: () => Promise<unknown>) {
+    setError("");
+    setBusy(true);
+    try {
+      await task();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!row) return <p role="status">{error || "Loading recording…"}</p>;
+  const tr = row.transcript;
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>{row.title}</h1>
+          <p>
+            {row.metadata.mode || "Recording"} ·{" "}
+            {row.duration_ms
+              ? timecode(row.duration_ms)
+              : "Duration unavailable"}{" "}
+            · {row.metadata.audio_codec}
+          </p>
+        </div>
+      </div>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <section className="panel media-form">
+        <h2>Playback</h2>
+        {row.playback_available ? (
+          <audio
+            ref={player}
+            controls
+            preload="metadata"
+            src={`/api/recordings/${id}/playback`}
+            onTimeUpdate={() =>
+              setNow((player.current?.currentTime || 0) * 1000)
+            }
+          />
+        ) : (
+          <p>Playback unavailable.</p>
+        )}
+        {job && <ProcessingJob job={job} refresh={refresh} />}
+      </section>
+      <section className="panel media-form">
+        <h2>Transcript{tr && " · revision " + tr.revision}</h2>
+        {tr ? (
+          <>
+            <dl className="details">
+              {Object.entries({
+                Provider: tr.provider,
+                Model: tr.model,
+                "Detected language": tr.language || "Unreported",
+                "Inference time": tr.processing_seconds.toFixed(1) + " s",
+                Device: tr.device || "Cloud",
+                "Compute type": tr.compute_type || "Unreported",
+                Status: tr.status,
+              }).map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {tr.fallback_reason && <p>Fallback · {tr.fallback_reason}</p>}
+            {tr.warnings.map((w) => (
+              <p key={w} className="notice">
+                {w}
+              </p>
+            ))}
+            <ol className="transcript">
+              {tr.segments.map((s, i) => (
+                <li
+                  key={i}
+                  className={
+                    now >= s.start_ms && now < s.end_ms ? "current" : ""
+                  }
+                >
+                  <button
+                    className="timestamp"
+                    aria-label={"Seek to " + timecode(s.start_ms)}
+                    onClick={() => {
+                      if (player.current) {
+                        player.current.currentTime = s.start_ms / 1000;
+                        setNow(s.start_ms);
+                      }
+                    }}
+                  >
+                    {timecode(s.start_ms)}
+                  </button>
+                  <div>
+                    {s.speaker && <strong>{s.speaker} </strong>}
+                    {s.text}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {!tr.segments.length && <p>No speech segments.</p>}
+          </>
+        ) : (
+          <p>No completed transcript yet.</p>
+        )}
+      </section>
+      {!active && row.playback_available && (
+        <details className="panel media-form">
+          <summary>Transcription options</summary>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run(async () => {
+                await startTranscription(id, options);
+                await refresh();
+              });
+            }}
+          >
+            <TranscriptionFields value={options} onChange={setOptions} />
+            <button className="primary" disabled={busy}>
+              Start transcription
+            </button>
+          </form>
+        </details>
+      )}
+      <button
+        className="remove"
+        disabled={busy || active}
+        onClick={() => {
+          if (
+            window.confirm(
+              "Delete this recording, its local media and all transcript revisions?",
+            )
+          )
+            void run(async () => {
+              await removeRecording(id);
+              go("/recordings");
+            });
+        }}
+      >
+        Delete recording
+      </button>
+    </>
+  );
+}

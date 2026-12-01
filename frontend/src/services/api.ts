@@ -1,13 +1,17 @@
 import type { Diagnostics, Job, Library, Scope, Workspace } from "../types/workspace";
 
-async function request<T>(path: string, method = "GET", body?: object): Promise<T> {
+export async function request<T>(path: string, method = "GET", body?: object): Promise<T> {
   const response = await fetch("/api" + path, {
     method,
     headers: method === "GET" ? {} : { "Content-Type": "application/json", "X-MeetIntel": "workspace" },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) throw new Error("The workspace request failed (" + response.status + ").");
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    throw new Error(typeof detail?.detail === "string" ? detail.detail : "The workspace request failed (" + response.status + ").");
+  }
+  if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
 
