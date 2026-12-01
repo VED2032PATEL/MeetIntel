@@ -13,6 +13,10 @@ data/*
 *.mp4
 *.m4a
 *.webm
+*.mkv
+*.mov
+*.flac
+*.ogg
 *.pdf
 *.pptx
 # Local dependencies and build products

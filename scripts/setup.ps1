@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$Python, [switch]$WithAI)
+param([string]$Python, [switch]$WithAI, [switch]$CoreOnly)
 . (Join-Path $PSScriptRoot 'common.ps1')
 
 Get-Command node.exe,npm.cmd -ErrorAction Stop | Out-Null
@@ -17,7 +17,7 @@ if (!(Test-Path -LiteralPath $ProjectPython)) {
 }
 & $ProjectPython -c 'import sys; sys.exit(sys.version_info[:2] != (3,11))'
 Assert-Success 'Checking project Python version'
-$requirements = if ($WithAI) { 'requirements-ai.txt' } else { 'requirements.txt' }
+$requirements = if ($CoreOnly -and !$WithAI) { 'requirements.txt' } else { 'requirements-ai.txt' }
 & $ProjectPython -m pip install --disable-pip-version-check -r (Join-Path $BackendDir $requirements)
 Assert-Success 'Installing locked Python dependencies'
 $envPath = Join-Path $BackendDir '.env'

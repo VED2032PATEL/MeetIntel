@@ -23,7 +23,14 @@ def main():
     parser.add_argument("--media", type=Path)
     parser.add_argument("--model-dir", type=Path, help="An existing local Faster Whisper model directory")
     parser.add_argument("--device", choices=["cpu", "cuda"])
+    parser.add_argument("--authorize-google", action="store_true")
     args = parser.parse_args()
+    if args.provider == "gemini-batch":
+        from smoke_speech import main as smoke
+        if args.media or not args.authorize_google:
+            parser.error("Use scripts/smoke_speech.py --provider cloud --authorize-google for the pinned public sample.")
+        smoke(["--provider", "cloud", "--authorize-google"])
+        return
     if args.provider in {"whisper", "gemini-batch"} and (not args.media or not args.media.is_file()):
         parser.error("Batch transcription requires --media pointing to an existing file.")
     settings = Settings()

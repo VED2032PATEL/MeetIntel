@@ -1,14 +1,14 @@
 # Feature matrix
 
-| Approved capability | Phase 1 implementation | User-facing availability |
+| Approved capability | Implementation through Phase 2 | User-facing availability |
 | --- | --- | --- |
 | Local workspace and offline operation | FastAPI, Vite, Windows scripts, local storage, connectivity and health | Dashboard, diagnostics and all ten routes |
 | Processing control | Persistent FIFO jobs, progress, cancellation, bounded retry, restart recovery and exclusive local workload lock | Database check, job history and eligible actions |
 | Privacy and hybrid routing | Offline, online and automatic policy, free-tier confirmation, independent data consents and local usage reservations | Runtime configuration and persisted consent controls in Settings |
-| Recording management and organization | Recording metadata, speakers, folders, tags and favourites schema | Read-only library and counts |
-| Batch ASR in English, Hindi and Hinglish | Optional Faster Whisper and Gemini adapters. English CPU inference and automatic CPU fallback verified on a short synthetic clip. | Maintainer probes. User ingestion and language-quality evaluation are planned. |
+| Recording management and organization | Streamed imports, decoded metadata, managed originals and normalized WAV audio | Upload, browse, inspect, retry and delete recordings. Folder/tag editing is planned. |
+| Batch ASR in English, Hindi and Hinglish | Multilingual Whisper with VAD and word times. Dedicated Gemini verbatim transcription with chunk reconciliation, quota reservations and scoped consent. | Local, Cloud and Automatic selections. Real English CPU inference verified. Gemini service access and Hindi/Hinglish quality remain unverified. |
 | Live microphone transcription | Live contract, Gemini session adapter and session schema | Microphone capture, local streaming and live transcript UI are planned. |
-| Diarization and synchronized playback | Speaker, segment and word timing schema | Pyannote integration and playback are planned. |
+| Diarization and synchronized playback | Browser range playback and recording-relative timestamps. Gemini speaker labels stay scoped to their source chunk. | Click a segment to seek; available speakers appear beside the text. Local Pyannote is planned. |
 | Editable transcripts and history | Recording-owned revision and segment identities | Editor and history navigation are planned. |
 | PDF/PPTX, slides and OCR | Documents, revisions, pages, slides, elements and extraction protocol | Read-only document library. Import, Docling OCR and PowerPoint extraction are planned. |
 | Gemini and Ollama generation | Optional real adapters and guarded routing | Maintainer probes. Notes, summaries, definitions and chapter workflows are planned. |

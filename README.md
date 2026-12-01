@@ -2,7 +2,7 @@
 
 **Hybrid AI-Powered Lecture and Meeting Intelligence System**
 
-MeetIntel is a local-first Windows application for turning recordings and lecture materials into searchable knowledge. Phase 1 delivers the workspace, database, processing queue and provider boundaries. It runs without credentials, Docker, an NVIDIA GPU or an inference server.
+MeetIntel is a local-first Windows application for turning recordings and lecture materials into searchable knowledge. Phase 2 adds audio and video ingestion, hybrid batch transcription and timestamp-synchronized playback. The local workflow runs without credentials, Docker or an NVIDIA GPU.
 
 ![MeetIntel dashboard showing an empty library, processing queue and offline runtime](docs/workspace.png)
 
@@ -12,12 +12,25 @@ Use 64-bit Python 3.11, Node.js 22.12 or later, npm and PowerShell. Setup downlo
 
 ```powershell
 .\scripts\setup.ps1
+.\.venv\Scripts\python.exe scripts/download_model.py base
 .\scripts\start.ps1
 ```
 
 If Python 3.11 is available as a standalone executable, pass its full path with `setup.ps1 -Python "C:\path\to\python.exe"`. The launcher prints both local addresses and supervises both processes. Press Ctrl+C in that terminal to stop them. If a port is already occupied, inspect the service logs in `.local/logs`.
 
-Open the [dashboard](http://127.0.0.1:5173). Run **Run database check** to enqueue an actual SQLite integrity check. Refresh the page or restart the application to see its persisted state. Settings shows the effective runtime configuration and independent consent controls. The other navigation destinations describe their current availability. [Feature matrix](docs/FEATURE_MATRIX.md)
+Open [Upload](http://127.0.0.1:5173/upload), select a file and choose **Upload and transcribe**. Open the recording to play the normalized audio, inspect the actual provider and device, or seek using a transcript timestamp. Download a multilingual model once while connected. Subsequent transcription loads the cached weights offline. Replace `base` with `tiny` or `small` to install a different size. Setup installs the speech dependencies by default. Use `-CoreOnly` for media import and playback without inference packages. [Feature matrix](docs/FEATURE_MATRIX.md)
+
+### Where to enter your Gemini API key
+
+For this OneDrive checkout, start MeetIntel from PowerShell using the following command. Stop an existing launcher with Ctrl+C first.
+
+```powershell
+.\scripts\start.ps1 -PromptForGeminiKey
+```
+
+Paste the key at the **hidden prompt** and press Enter. The launcher passes it to the backend process and clears it from the frontend process environment. The prompt writes no key to a file, command history or Git. Settings displays only whether a key is configured. Enter it again after restarting. Keep keys out of chat, frontend configuration and the tracked `backend/.env.example`.
+
+To authorize cloud transcription, use an eligible free-tier project. Configure the following **non-secret** options in the Git-ignored `backend/.env`. Set `AI_PROVIDER=automatic`, `TRANSCRIPTION_PROVIDER=auto`, `GEMINI_FREE_TIER_CONFIRMED=true`, `ALLOW_CLOUD_PROCESSING=true` and `ALLOW_CLOUD_AUDIO=true`. Choose positive limits for `GEMINI_MAX_REQUESTS_PER_MINUTE`, `GEMINI_MAX_REQUESTS_PER_DAY` and `GEMINI_MAX_AUDIO_MINUTES_PER_DAY` after checking your project's quota. Restart, grant **Recorded audio** in Settings and confirm Google processing on the individual recording. Cloud processing stays blocked until these gates pass.
 
 ## Verify
 
@@ -29,6 +42,8 @@ Run diagnostics in a second terminal while the application is running. The test 
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini current
 .\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini check
 ```
+
+To verify a real local model through the running API, execute `.\.venv\Scripts\python.exe scripts/smoke_speech.py`. This downloads or reuses a checksum-verified public speech clip, checks word timestamps and playback, then deletes its test recording. For the real-model browser test, prepare the fixture with `scripts/smoke_speech.py --prepare-only` using the project Python, set `$env:MEETINTEL_REAL_ASR='1'` and run `.\scripts\test.ps1 -Browser`. Only the explicitly authorized command `.\.venv\Scripts\python.exe scripts/smoke_speech.py --provider cloud --authorize-google` sends the public clip to Gemini. [Verification results](docs/DEVELOPMENT_STATUS.md)
 
 The browser calls the backend through Vite's same-origin `/api` proxy. Direct endpoints are available at [health](http://127.0.0.1:8000/api/health) and [diagnostics](http://127.0.0.1:8000/api/diagnostics). The app uses loopback addresses by default.
 

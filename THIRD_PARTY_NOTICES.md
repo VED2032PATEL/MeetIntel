@@ -1,5 +1,7 @@
 # Third-party notices
 
+The optional speech verification command downloads the pinned JFK inaugural-address excerpt used by OpenAI Whisper into ignored local storage. The fixture is identified by its SHA-256 checksum and is not distributed in this repository. [Upstream test fixture](https://github.com/openai/whisper/blob/6e3be77e1a105e59086e3e21ff5f609fd6fa89a5/tests/jfk.flac) · [Speech provenance](https://www.archives.gov/milestone-documents/president-john-f-kennedys-inaugural-address)
+
 MeetIntel references upstream packages through its package managers. The exact dependency graphs are in the Python requirements locks and the frontend npm lockfile. Installed distributions include their own license files and applicable notices. Preserve those notices when distributing packages or compiled bundles.
 
 | Component | Upstream project |

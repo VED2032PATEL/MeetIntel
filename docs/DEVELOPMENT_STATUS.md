@@ -1,5 +1,24 @@
 # Development status
 
+## Phase 2 · hybrid speech recognition and media processing
+
+### Verification on December 2, 2026
+
+| Check | Observed result |
+| --- | --- |
+| Phase 1 baseline | 31 backend, three frontend and three browser tests passed before implementation. |
+| Phase 2 regression suite | 62 Pytest tests, three Vitest tests and four Playwright tests passed. The backend suite emitted one upstream Starlette/AnyIO test-client deprecation warning. Type checking and the production build succeeded. |
+| Ingestion | Generated MP3, WAV, M4A, FLAC, OGG, WebM, MP4, MKV and MOV files decoded successfully. The video fixtures contained both video and audio. Empty, corrupt, mismatched and oversized inputs were rejected. |
+| Storage and playback | Migrations reach 0004 with no schema drift. Job cancellation, duplicate prevention, transactional revision persistence, range responses and timestamp seeking passed. Edge uploaded a public speech sample, reloaded the saved transcript and sought to its segment time. |
+| Local model | Multilingual Faster Whisper base returned 22 timed words on the pinned JFK speech clip. Automatic device selection recorded the missing cublas64_12.dll and completed on CPU using int8. |
+| Cloud adapter | The pinned Google SDK parsed word annotations in its native interaction response type. Tests cover consent, quotas, safe fallback, cleanup failure, chunk offsets, ambiguous overlaps and incomplete responses. Authenticated Gemini inference was not run. |
+
+### Reproduce
+
+Run `scripts/setup.ps1`, download the multilingual base model with `scripts/download_model.py base` using the project Python, and start the app. Run `scripts/smoke_speech.py` with that same Python. For the full browser verification, set `$env:MEETINTEL_REAL_ASR='1'` and run `scripts/test.ps1 -Browser`. The smoke command caches the checksum-verified public fixture under the ignored local directory. [Setup, private key entry and cloud authorization](../README.md)
+
+An authorized cloud smoke requires an eligible project, configured request and audio budgets, an API key, the workspace's recorded-audio grant and the explicit `--provider cloud --authorize-google` flags. It accepts only the pinned public clip. Do not substitute personal media. The live Gemini service, successful CUDA inference and Hindi/Hinglish recognition quality remain unverified. The batch API uses synchronous calls; cancellation takes effect at checkpoints and cannot recall audio already transmitted. A cleanup warning in Settings identifies files awaiting another deletion attempt.
+
 ## Phase 1 · foundation
 
 The local application is runnable on Windows with Python 3.11 and Node.js 22. The database, API, worker, provider policy and frontend shell are integrated. Upload, microphone capture, document extraction, RAG, generation workflows, exports and evaluation remain scheduled for subsequent phases.
@@ -53,14 +72,14 @@ For a cloud check, first verify the project's free-tier status and quotas in Goo
 | Probe | Required additional configuration and input |
 | --- | --- |
 | `gemini-text` | `ALLOW_CLOUD_TEXT=true` and transcript text consent. Sends a fixed test prompt. |
-| `gemini-batch` | `TRANSCRIPTION_PROVIDER=gemini`, `ALLOW_CLOUD_AUDIO=true` and recorded audio consent. Uploads the specified audio-only file and requests deletion on completion. |
+| `gemini-batch` | Phase 2 uses the public-clip smoke command, configured local budgets, recorded audio consent and explicit recording authorization. |
 | `gemini-live` | `LIVE_TRANSCRIPTION_PROVIDER=gemini`, `ALLOW_CLOUD_LIVE_AUDIO=true` and live microphone consent. Opens and closes an authenticated session without capturing or streaming microphone samples. |
 
 Run only the check for which you intend to contact the provider.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/probe_provider.py gemini-text
-.\.venv\Scripts\python.exe scripts/probe_provider.py gemini-batch --media data/sample.wav
+.\.venv\Scripts\python.exe scripts/smoke_speech.py --provider cloud --authorize-google
 .\.venv\Scripts\python.exe scripts/probe_provider.py gemini-live
 ```
 

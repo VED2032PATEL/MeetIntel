@@ -15,7 +15,27 @@ flowchart LR
   P -->|scoped permission and budget| G[Gemini adapters]
 ```
 
-The database check is the first registered worker handler. Future media and document handlers can use the configured providers on the application state. The API currently exposes library reads, job history, database checks, job cancellation and retry, runtime health, diagnostics and privacy grants. Diagnostic responses use a field allowlist. The worker stores a safe failure category. Browser writes require a custom header and the API has no cross-origin grants.
+The worker runs database checks and batch transcription jobs. Diagnostic responses use a field allowlist. Browser writes require a custom header and the API has no cross-origin grants.
+
+## Recording lifecycle
+
+1. `POST /api/recordings` streams the raw binary body to a private staging directory. Query fields include title, extension, mode, transcription options and a recording-specific consent flag. The server enforces the byte limit during transfer. `transcribe=false` stores an import without scheduling inference.
+2. PyAV probes allowlisted containers, decodes audio and validates video frames. The audio resampler writes mono 16 kHz PCM WAV. Frame timestamps and inserted silence preserve gaps. The same file drives recognition and HTTP Range playback. The original and derived audio use server-assigned directory names.
+3. An import commits its recording and optional job together. A partial unique index permits one active transcription per recording. Jobs store their own settings. A completed attempt commits its revision, words, speakers, segments, provenance and completion state in one transaction. Cancellation wins if it commits first. Failure preserves the recording.
+4. Local Whisper uses explicit cached multilingual weights, VAD, configurable beam size and CTranslate2 capability checks. Long files use consecutive ten-minute windows with absolute offsets to bound memory. A failed CUDA attempt releases its model before the CPU retry. The result records the actual device and compute type.
+5. Google receives only normalized audio chunks. Each upload and model invocation reserves local request budget; uploaded seconds include overlap and retries. Defaults use ten-minute chunks and two seconds of overlap. Verbatim mode requests word timing and optionally speakers. Speaker identities remain local to each chunk. Missing output, invalid timing, inconsistent annotations and suspicious trailing audio fail the attempt. Matching words and times reconcile overlap; conflicting boundaries are marked for review.
+6. Automatic mode may restart the whole recording locally after an eligibility, quota, transport or service failure. Authentication failures, safety restrictions and incomplete content fail the attempt. Synchronous in-flight requests can finish after cancellation; checkpoints prevent further inference or publication and still attempt file deletion. MeetIntel tracks outstanding Google file handles for cleanup in Settings, including after a restart.
+
+| API | Purpose |
+| --- | --- |
+| `GET /api/recordings`, `GET /api/recordings/{id}` | List imports or read one recording, jobs and latest transcript |
+| `POST /api/recordings/{id}/transcriptions` | Start a new revision using selected options |
+| `GET /api/recordings/{id}/transcript`, `GET /api/recordings/{id}/playback` | Read timestamps or request a byte range of WAV audio |
+| `GET /api/jobs/{id}`, `POST /api/jobs/{id}/cancel` or `/retry` | Inspect and control an attempt |
+| `DELETE /api/recordings/{id}` | Remove a recording and its owned local data |
+| `GET /api/provider-files`, `POST /api/provider-files/{id}/delete` | Inspect and retry outstanding Google file cleanup |
+
+Revision 0003 adds recording-owned jobs, transcript metadata, reported provider usage and pending file cleanup. Revision 0004 makes the existing recording cascade visible to SQLAlchemy schema reflection. Startup reconciles interrupted filesystem operations only for storage marked as owned by that database.
 
 ## Relational ownership
 
@@ -48,7 +68,7 @@ Retries and late completion writes are conditional on job state and attempt numb
 
 ## Provider boundaries
 
-Batch transcription, live transcription, text generation, local extraction and embeddings have independent protocols under `services/ai/contracts.py`. The configured provider facade is under `services/ai/providers`. Optional imports occur when an adapter is used. The local microphone implementation, Docling extraction and vector generation have extension points. They have no user-facing submit paths in Phase 1.
+Batch transcription, live transcription, text generation, local extraction and embeddings have independent protocols under `services/ai/contracts.py`. Both batch adapters return the validated `TranscriptResult` schema. Local microphone capture, Docling extraction and vector generation remain extension points.
 
 | Adapter | Verified interface used by the foundation |
 | --- | --- |
