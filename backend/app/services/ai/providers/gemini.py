@@ -13,8 +13,9 @@ class Gemini:
         from google import genai
         from google.genai import types
 
-        return genai.Client(api_key=self.settings.gemini_api_key.get_secret_value(),
+        return genai.Client(enterprise=False, api_key=self.settings.gemini_api_key.get_secret_value(),
                             http_options=types.HttpOptions(
+                                base_url="https://generativelanguage.googleapis.com/",
                                 api_version="v1beta", timeout=self.settings.gemini_timeout_seconds * 1000,
                                 retry_options=types.HttpRetryOptions(attempts=1),
                             ))
@@ -103,6 +104,7 @@ class GeminiStream:
         await self.session.send_realtime_input(audio_stream_end=True)
 
     async def results(self):
+        """Receive final transcripts for one turn. Call again for subsequent turns."""
         async for message in self.session.receive():
             content = message.server_content
             if content and content.input_transcription and content.input_transcription.text:

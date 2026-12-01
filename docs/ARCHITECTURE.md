@@ -58,6 +58,8 @@ Batch transcription, live transcription, text generation, local extraction and e
 | Gemini live | `gemini-3.5-transcribe-live`, `aio.live.connect`, 16 kHz mono signed PCM chunks via `send_realtime_input`, finalized `server_content.input_transcription` events. The client controls send and receive concurrently. [Live transcription](https://ai.google.dev/gemini-api/docs/live-api/live-transcribe) |
 | Gemini generation | `gemini-3.5-flash-lite`, `models.generate_content` and response text. [Python SDK](https://github.com/googleapis/python-genai) · [Model pricing](https://ai.google.dev/gemini-api/docs/pricing) |
 
+The Google client selects the public Gemini Developer API endpoint explicitly. Its live result iterator follows the SDK's per-turn contract. Call it again for each subsequent turn.
+
 The verified Google pricing page lists free-tier input and output for all three selected IDs. A project operator must independently confirm project eligibility and billing state, then set `GEMINI_FREE_TIER_CONFIRMED=true`. The adapter whitelist covers these exact model IDs. Process environment variables override backend/.env. Keep individual audio and document permissions disabled unless the corresponding outbound transfer is intended.
 
 Offline routes to local providers. Online honors explicit service selections and reports denied or unavailable cloud service. Automatic selects eligible Gemini services when configured and falls back locally on denial or failure. Batch and live selections default to `local`; set the relevant selection to `auto` or `gemini` for cloud routing. A live session can fall back during opening. A failure midstream returns to the caller to avoid replaying already-sent audio.

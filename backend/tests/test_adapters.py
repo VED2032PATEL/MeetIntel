@@ -32,9 +32,18 @@ def test_whisper_falls_back_when_lazy_gpu_iteration_fails(settings, tmp_path, mo
             return segments(), None
 
     monkeypatch.setitem(sys.modules, "faster_whisper", SimpleNamespace(WhisperModel=Model))
+    settings.whisper_model = str(tmp_path)
+    (tmp_path / "tokenizer.json").write_text("{}", encoding="utf-8")
     adapter = FasterWhisper(settings, ResourceManager(tmp_path))
     assert adapter.transcribe(Path("synthetic.wav")) == "test phrase"
     assert devices == ["cuda", "cpu"]
+
+
+def test_incomplete_cached_model_cannot_download_tokenizer(settings, tmp_path):
+    settings.whisper_model = str(tmp_path)
+    adapter = FasterWhisper(settings, ResourceManager(tmp_path))
+    with pytest.raises(FileNotFoundError, match="tokenizer.json"):
+        adapter.model_directory()
 
 
 def test_audio_consent_cannot_send_video(settings, engine, monkeypatch):

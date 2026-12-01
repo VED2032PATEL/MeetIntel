@@ -11,10 +11,13 @@ The local application is runnable on Windows with Python 3.11 and Node.js 22. Th
 | Core setup | Locked dependencies installed into a project-local Python 3.11.9 environment and frontend node_modules. Python dependency check passed. |
 | SQLite | SQLite 3.45.1, WAL mode and foreign keys enabled. Schema at revision 0002. Alembic reported no schema drift. Upgrade/downgrade/re-upgrade and FTS cascade tests passed. |
 | API and UI | The Windows launcher served FastAPI on port 8000 and Vite on port 5173. Both direct and proxied health requests succeeded. Diagnostics reported offline mode, zero granted cloud scopes, one local slot and a running worker. |
-| Pytest | 30 passed. The upstream Starlette test client emitted one AnyIO deprecation warning. |
+| Pytest | 31 passed. The upstream Starlette test client emitted one AnyIO deprecation warning. |
 | Vitest and TypeScript | Three API client tests passed. Type checking and the Vite production build succeeded. |
 | Playwright | Three real Edge browser tests passed, covering persisted database checks, mobile navigation and a backend outage. |
 | Hardware | NVIDIA reported an RTX 3050 Laptop GPU with 4096 MiB VRAM. |
+| Optional Windows lock | All 59 installed packages passed the dependency check. PyAV 18.1.1, CTranslate2 4.9.1, Faster Whisper 1.2.1 and Google Gen AI 3.6.1 imported on Python 3.11.9. |
+| Local inference | The CPU adapter transcribed a short, locally synthesized English sentence using an existing base.en model. Automatic mode also returned a transcript after falling back to CPU. CUDA-only inference failed while loading cublas64_12.dll. The machine's system libraries were left as configured. |
+| Gemini SDK | The installed SDK exposed the batch, generation and streaming methods used by the adapters and accepted the live configuration. Authenticated model calls and live audio remain unverified. |
 | External services | Gemini inference requires a confirmed free-tier project, a key and applicable permissions. The local Ollama endpoint was unavailable. |
 | Evaluation | No WER, diarization, retrieval, latency or quality benchmark is claimed. |
 

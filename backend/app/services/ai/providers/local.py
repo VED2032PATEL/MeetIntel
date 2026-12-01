@@ -2,18 +2,34 @@ from pathlib import Path
 
 import httpx
 
+from app.core.config import ROOT
+
 
 class FasterWhisper:
     def __init__(self, settings, resources):
         self.settings = settings
         self.resources = resources
 
+    def model_directory(self):
+        directory = (ROOT / self.settings.whisper_model).resolve()
+        if not directory.is_dir():
+            from faster_whisper.utils import download_model
+
+            directory = Path(download_model(
+                self.settings.whisper_model, cache_dir=str(self.settings.data_dir / "models"),
+                local_files_only=True,
+            ))
+        # Upstream fetches a tokenizer remotely if a converted model omits this file.
+        if not (directory / "tokenizer.json").is_file():
+            raise FileNotFoundError("The local model requires a tokenizer.json file.")
+        return directory
+
     def transcribe(self, media: Path) -> str:
         from faster_whisper import WhisperModel
 
-        def run(device):
+        def run(directory, device):
             model = WhisperModel(
-                self.settings.whisper_model, device=device,
+                str(directory), device=device,
                 compute_type=self.settings.whisper_cpu_compute_type if device == "cpu" else "int8_float16",
                 local_files_only=True, download_root=str(self.settings.data_dir / "models"),
             )
@@ -21,15 +37,16 @@ class FasterWhisper:
             return " ".join(segment.text.strip() for segment in segments).strip()
 
         with self.resources.acquire():
+            directory = self.model_directory()
             device = self.settings.whisper_device
             if device == "cpu":
-                return run("cpu")
+                return run(directory, "cpu")
             try:
-                return run("cuda")
-            except (RuntimeError, OSError):
+                return run(directory, "cuda")
+            except (RuntimeError, OSError, ValueError):
                 if not self.settings.enable_cpu_fallback:
                     raise
-            return run("cpu")
+            return run(directory, "cpu")
 
 
 class Ollama:

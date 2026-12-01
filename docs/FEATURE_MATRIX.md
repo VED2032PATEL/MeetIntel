@@ -6,7 +6,7 @@
 | Processing control | Persistent FIFO jobs, progress, cancellation, bounded retry, restart recovery and exclusive local workload lock | Database check, job history and eligible actions |
 | Privacy and hybrid routing | Offline, online and automatic policy, free-tier confirmation, independent data consents and local usage reservations | Runtime configuration and persisted consent controls in Settings |
 | Recording management and organization | Recording metadata, speakers, folders, tags and favourites schema | Read-only library and counts |
-| Batch ASR in English, Hindi and Hinglish | Optional Faster Whisper and Gemini adapters | Maintainer probes. User ingestion and language-quality evaluation are planned. |
+| Batch ASR in English, Hindi and Hinglish | Optional Faster Whisper and Gemini adapters. English CPU inference and automatic CPU fallback verified on a short synthetic clip. | Maintainer probes. User ingestion and language-quality evaluation are planned. |
 | Live microphone transcription | Live contract, Gemini session adapter and session schema | Microphone capture, local streaming and live transcript UI are planned. |
 | Diarization and synchronized playback | Speaker, segment and word timing schema | Pyannote integration and playback are planned. |
 | Editable transcripts and history | Recording-owned revision and segment identities | Editor and history navigation are planned. |
