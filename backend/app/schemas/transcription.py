@@ -36,7 +36,9 @@ class TranscriptSegment(Interval):
         previous = self.start_ms
         for word in self.words:
             if word.start_ms < previous or word.end_ms > self.end_ms:
-                raise ValueError("Word timestamps must be ordered and inside the segment")
+                raise ValueError(
+                    "Word timestamps must be ordered and inside the segment"
+                )
             previous = word.start_ms
         return self
 

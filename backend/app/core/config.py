@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     gemini_live_model: str = "gemini-3.5-transcribe-live"
     gemini_timeout_seconds: int = Field(90, gt=0)
     gemini_max_retries: int = Field(2, ge=0)
+    gemini_chunk_seconds: int = Field(600, ge=10, le=1740)
+    gemini_overlap_seconds: int = Field(2, ge=1, le=5)
+    gemini_max_concurrent_jobs: int = Field(1, ge=1, le=8)
+    max_recording_seconds: int = Field(43200, ge=1, le=86400)
     gemini_max_requests_per_minute: int | None = Field(None, gt=0)
     gemini_max_requests_per_day: int | None = Field(None, gt=0)
     gemini_max_audio_minutes_per_day: int | None = Field(None, gt=0)
@@ -42,6 +46,11 @@ class Settings(BaseSettings):
     ollama_model: Literal["qwen3:1.7b"] = "qwen3:1.7b"
     ollama_context_length: int = Field(4096, gt=0)
     whisper_model: str = "base"
+    whisper_cache_dir: Path | None = None
+
+    @property
+    def model_cache(self):
+        return (ROOT / self.whisper_cache_dir).resolve() if self.whisper_cache_dir else self.data_dir / "models"
     whisper_device: Literal["auto", "cpu", "cuda"] = "auto"
     whisper_cpu_compute_type: str = "int8"
     whisper_live_model: str = "tiny"

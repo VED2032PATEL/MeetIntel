@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.models import Document, Job, Permission, Recording
 from app.schemas.workspace import Grant, JobView
@@ -76,7 +77,10 @@ def check_database(request: Request):
 @router.post("/jobs/{job_id}/{action}")
 def change_job(job_id: int, action: Literal["retry", "cancel"], request: Request):
     queue = request.app.state.worker.queue
-    changed = queue.retry(job_id) if action == "retry" else queue.cancel(job_id)
+    try:
+        changed = queue.retry(job_id) if action == "retry" else queue.cancel(job_id)
+    except IntegrityError:
+        raise HTTPException(409, "Another transcription is already active.") from None
     if not changed:
         raise HTTPException(409, "The job is missing or its current state prevents this action.")
     return {"id": job_id}

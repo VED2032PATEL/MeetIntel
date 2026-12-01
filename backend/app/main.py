@@ -6,6 +6,9 @@ from filelock import FileLock
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api.routes import router
+from app.api.recordings import router as media_router
+from app.services.transcription.jobs import execute
+from app.services.transcription.media import recover_files
 from app.core.config import Settings
 from app.core.database import connect, migrate
 from app.core.resources import ResourceManager
@@ -29,6 +32,8 @@ def create_app(settings=None):
             app.state.worker = worker
             app.state.policy = ProviderPolicy(s, engine)
             app.state.providers = Providers(app.state.policy, resources)
+            worker.transcribe = lambda job: execute(worker, job, app.state.providers)
+            worker.recover_files = lambda: recover_files(engine, s.data_dir)
             worker.start()
             try:
                 yield
@@ -49,6 +54,7 @@ def create_app(settings=None):
         return await call_next(request)
 
     app.include_router(router)
+    app.include_router(media_router)
     return app
 
 

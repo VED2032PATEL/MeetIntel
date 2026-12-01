@@ -2,10 +2,13 @@ from collections.abc import AsyncIterator, Sequence
 from contextlib import AbstractAsyncContextManager
 from pathlib import Path
 from typing import Protocol
+from collections.abc import Callable
+from app.schemas.transcription import TranscriptResult, TranscriptionOptions
 
 
 class BatchTranscription(Protocol):
-    def transcribe(self, media: Path) -> str: ...
+    def recognize(self, media: Path, recording_id: int, duration_ms: int,
+                  options: TranscriptionOptions, progress: Callable[[int], None]) -> TranscriptResult: ...
 
 
 class LiveStream(Protocol):

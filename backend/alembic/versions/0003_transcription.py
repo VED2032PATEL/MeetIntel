@@ -27,4 +27,8 @@ def downgrade():
     op.drop_column("transcript_revisions", "result_info")
     op.drop_index("uq_active_transcription", table_name="jobs")
     op.drop_index("ix_jobs_recording_id", table_name="jobs")
-    op.drop_column("jobs", "recording_id")
+    with op.batch_alter_table("jobs", recreate="always", naming_convention={
+        "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s"
+    }) as batch:
+        batch.drop_constraint("fk_jobs_recording_id_recordings", type_="foreignkey")
+        batch.drop_column("recording_id")

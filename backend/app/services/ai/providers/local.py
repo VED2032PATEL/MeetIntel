@@ -10,13 +10,14 @@ class FasterWhisper:
         self.settings = settings
         self.resources = resources
 
-    def model_directory(self):
-        directory = (ROOT / self.settings.whisper_model).resolve()
+    def model_directory(self, selection=None):
+        selection = selection or self.settings.whisper_model
+        directory = (ROOT / selection).resolve()
         if not directory.is_dir():
             from faster_whisper.utils import download_model
 
             directory = Path(download_model(
-                self.settings.whisper_model, cache_dir=str(self.settings.data_dir / "models"),
+                selection, cache_dir=str(self.settings.model_cache),
                 local_files_only=True,
             ))
         # Upstream fetches a tokenizer remotely if a converted model omits this file.
@@ -47,6 +48,10 @@ class FasterWhisper:
                 if not self.settings.enable_cpu_fallback:
                     raise
             return run(directory, "cpu")
+
+    def recognize(self, media, recording_id, duration_ms, options, progress):
+        from app.services.transcription.whisper import recognize
+        return recognize(self, media, recording_id, duration_ms, options, progress)
 
 
 class Ollama:

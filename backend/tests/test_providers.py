@@ -9,6 +9,8 @@ from app.services.ai.policy import PolicyDenied, ProviderPolicy
 
 def configured(settings, engine, **updates):
     options = dict(ai_provider="online", allow_cloud_processing=True,
+                   gemini_max_requests_per_day=10, gemini_max_requests_per_minute=10,
+                   gemini_max_audio_minutes_per_day=10,
                    gemini_free_tier_confirmed=True, gemini_api_key=SecretStr("test-only"),
                    transcription_provider="auto", live_transcription_provider="auto",
                    allow_cloud_text=True, allow_cloud_audio=True, allow_cloud_live_audio=True,

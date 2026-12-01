@@ -15,6 +15,10 @@ class PolicyDenied(RuntimeError):
     pass
 
 
+class BudgetExceeded(PolicyDenied):
+    pass
+
+
 class ProviderPolicy:
     def __init__(self, settings, engine):
         self.settings = settings
@@ -22,6 +26,9 @@ class ProviderPolicy:
 
     def check(self, db, service, scopes):
         s = self.settings
+        if service == "batch" and None in (s.gemini_max_requests_per_minute, s.gemini_max_requests_per_day,
+                                            s.gemini_max_audio_minutes_per_day):
+            raise PolicyDenied("Configure minute, daily request and daily audio limits before cloud transcription.")
         model = {"batch": s.gemini_transcription_model, "live": s.gemini_live_model,
                  "generation": s.gemini_model}[service]
         preference = {"batch": s.transcription_provider, "live": s.live_transcription_provider,
@@ -53,14 +60,14 @@ class ProviderPolicy:
                                    (timedelta(days=1), s.gemini_max_requests_per_day)):
                     if cap is not None and db.scalar(select(func.count(ProviderUsage.id)).where(
                         ProviderUsage.created_at >= current - delta)) >= cap:
-                        raise PolicyDenied("Local request limit reached.")
+                        raise BudgetExceeded("Local request limit reached.")
             cap = {"batch": s.gemini_max_audio_minutes_per_day,
                    "live": s.gemini_max_live_minutes_per_day}.get(service)
             if cap is not None:
                 used = db.scalar(select(func.coalesce(func.sum(ProviderUsage.audio_seconds), 0)).where(
                     ProviderUsage.service == service, ProviderUsage.created_at >= day))
                 if used + seconds > cap * 60:
-                    raise PolicyDenied("Local audio limit reached.")
+                    raise BudgetExceeded("Local audio limit reached.")
             if usage_id is None:
                 record = ProviderUsage(model=model, service=service, audio_seconds=seconds, created_at=current)
                 db.add(record)

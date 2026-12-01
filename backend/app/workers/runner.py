@@ -4,6 +4,7 @@ from filelock import FileLock
 from sqlalchemy import text
 
 from app.workers.queue import Queue
+from app.services.transcription.errors import TranscriptionError
 
 
 class Worker:
@@ -15,11 +16,15 @@ class Worker:
         self.stop_event = Event()
         self.thread = Thread(target=self.run, name="meetintel-worker", daemon=True)
         self.handlers = {"database_check": self.database_check}
+        self.transcribe = None
+        self.recover_files = None
 
     def start(self):
         self.owner.acquire(timeout=0)
         try:
             self.queue.recover()
+            if self.recover_files:
+                self.recover_files()
             self.thread.start()
         except BaseException:
             self.owner.release()
@@ -45,15 +50,20 @@ class Worker:
                 self.stop_event.wait(0.3)
                 continue
             handler = self.handlers.get(job.kind)
-            if handler is None:
+            if handler is None and not (job.kind == "transcribe" and self.transcribe):
                 self.queue.finish(job, "No handler is installed for this job type.")
                 continue
             try:
                 # Every local handler, including future OCR and diarization, enters here.
                 with self.resources.acquire():
                     if self.queue.progress(job, 0):
-                        handler(job.payload, lambda value: self.queue.progress(job, value))
+                        if job.kind == "transcribe":
+                            self.transcribe(job)
+                        else:
+                            handler(job.payload, lambda value: self.queue.progress(job, value))
                 self.queue.finish(job)
+            except TranscriptionError as exc:
+                self.queue.finish(job, str(exc))
             except Exception as exc:
                 # SDK errors may contain private input, URLs, paths or credentials.
                 self.queue.finish(job, f"Handler failed ({type(exc).__name__}).")

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 class JobView(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    recording_id: int | None
     kind: str
     state: Literal["queued", "processing", "completed", "failed", "interrupted", "cancelled"]
     progress: int

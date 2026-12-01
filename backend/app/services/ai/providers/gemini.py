@@ -46,6 +46,10 @@ class GeminiFlashLite(Gemini):
 
 
 class GeminiTranscribe(Gemini):
+    def recognize(self, media, recording_id, duration_ms, options, progress):
+        from app.services.transcription.cloud import recognize
+        return recognize(self, media, recording_id, duration_ms, options, progress)
+
     def transcribe(self, media: Path) -> str:
         import av
 
@@ -58,18 +62,7 @@ class GeminiTranscribe(Gemini):
         if seconds > 3600:
             raise ValueError("Split recordings longer than one hour before cloud transcription.")
 
-        def transcribe(client):
-            uploaded = client.files.upload(file=str(media))
-            try:
-                result = client.interactions.create(model=self.settings.gemini_transcription_model,
-                                                    input=[uploaded], store=False)
-                if result.output_text is None:
-                    raise RuntimeError("Gemini returned no transcript.")
-                return result.output_text
-            finally:
-                client.files.delete(name=uploaded.name)
-
-        return self.request("batch", {"audio"}, transcribe, seconds)
+        raise PolicyDenied("Start a recording transcription with explicit audio consent.")
 
 
 class GeminiTranscribeLive(Gemini):
