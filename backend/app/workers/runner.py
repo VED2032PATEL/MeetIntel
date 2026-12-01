@@ -1,0 +1,59 @@
+from threading import Event, Thread
+
+from filelock import FileLock
+from sqlalchemy import text
+
+from app.workers.queue import Queue
+
+
+class Worker:
+    def __init__(self, engine, database_path, resources):
+        self.engine = engine
+        self.queue = Queue(engine)
+        self.resources = resources
+        self.owner = FileLock(str(database_path) + ".worker.lock", thread_local=False)
+        self.stop_event = Event()
+        self.thread = Thread(target=self.run, name="meetintel-worker", daemon=True)
+        self.handlers = {"database_check": self.database_check}
+
+    def start(self):
+        self.owner.acquire(timeout=0)
+        try:
+            self.queue.recover()
+            self.thread.start()
+        except BaseException:
+            self.owner.release()
+            raise
+
+    def stop(self):
+        self.stop_event.set()
+        self.thread.join()
+        self.owner.release()
+
+    def database_check(self, payload, progress):
+        if not progress(10):
+            return
+        with self.engine.connect() as conn:
+            result = conn.execute(text("PRAGMA quick_check")).scalars().all()
+            if result != ["ok"] or conn.execute(text("PRAGMA foreign_key_check")).first():
+                raise ValueError("Database integrity check failed")
+
+    def run(self):
+        while not self.stop_event.is_set():
+            job = self.queue.claim()
+            if job is None:
+                self.stop_event.wait(0.3)
+                continue
+            handler = self.handlers.get(job.kind)
+            if handler is None:
+                self.queue.finish(job, "No handler is installed for this job type.")
+                continue
+            try:
+                # Every local handler, including future OCR and diarization, enters here.
+                with self.resources.acquire():
+                    if self.queue.progress(job, 0):
+                        handler(job.payload, lambda value: self.queue.progress(job, value))
+                self.queue.finish(job)
+            except Exception as exc:
+                # SDK errors may contain private input, URLs, paths or credentials.
+                self.queue.finish(job, f"Handler failed ({type(exc).__name__}).")
