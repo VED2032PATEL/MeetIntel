@@ -1,0 +1,16 @@
+# Third-party notices
+
+MeetIntel references upstream packages through its package managers. The exact dependency graphs are in the Python requirements locks and the frontend npm lockfile. Installed distributions include their own license files and applicable notices. Preserve those notices when distributing packages or compiled bundles.
+
+| Component | Upstream project |
+| --- | --- |
+| API and runtime | [FastAPI](https://github.com/fastapi/fastapi), [Starlette](https://github.com/encode/starlette), [Uvicorn](https://github.com/encode/uvicorn), [Pydantic Settings](https://github.com/pydantic/pydantic-settings), [HTTPX](https://github.com/encode/httpx) |
+| Storage and resource ownership | [SQLite and FTS5](https://sqlite.org/fts5.html), [SQLAlchemy](https://github.com/sqlalchemy/sqlalchemy), [Alembic](https://github.com/sqlalchemy/alembic), [filelock](https://github.com/tox-dev/filelock) |
+| Web application | [React](https://github.com/facebook/react), [React Router](https://github.com/remix-run/react-router), [Vite](https://github.com/vitejs/vite), [TypeScript](https://github.com/microsoft/TypeScript), [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), [Lucide](https://github.com/lucide-icons/lucide) |
+| Verification | [Pytest](https://github.com/pytest-dev/pytest), [Vitest](https://github.com/vitest-dev/vitest), [Playwright](https://github.com/microsoft/playwright) |
+| Optional AI packages | [Faster Whisper](https://github.com/SYSTRAN/faster-whisper), [CTranslate2](https://github.com/OpenNMT/CTranslate2), [PyAV](https://github.com/PyAV-Org/PyAV), [Google Gen AI Python SDK](https://github.com/googleapis/python-genai) |
+| Optional local runtime and model | [Ollama](https://github.com/ollama/ollama), [Qwen3 1.7B model information](https://ollama.com/library/qwen3:1.7b) |
+
+Model weights and runtime binaries are installed separately and carry their own terms. MeetIntel does not distribute model weights.
+
+Planned integrations include [pyannote.audio](https://github.com/pyannote/pyannote-audio), [Docling](https://github.com/docling-project/docling), [python-pptx](https://github.com/scanny/python-pptx), [Sentence Transformers](https://github.com/UKPLab/sentence-transformers), [NumPy](https://github.com/numpy/numpy), [Mermaid](https://github.com/mermaid-js/mermaid), [genanki](https://github.com/kerrickstaley/genanki), [icalendar](https://github.com/collective/icalendar) and [fpdf2](https://github.com/py-pdf/fpdf2). Their implementation and any associated notices will be reviewed in the phase that introduces them.
