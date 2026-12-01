@@ -49,6 +49,8 @@ class GeminiTranscribe(Gemini):
         import av
 
         with av.open(str(media)) as container:
+            if not container.streams.audio or any(stream.type != "audio" for stream in container.streams):
+                raise PolicyDenied("Extract an audio-only file locally before cloud transcription.")
             if container.duration is None or container.duration <= 0:
                 raise PolicyDenied("Audio duration must be known before upload.")
             seconds = container.duration / av.time_base

@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     gemini_max_audio_minutes_per_day: int | None = Field(None, gt=0)
     gemini_max_live_minutes_per_day: int | None = Field(None, gt=0)
     ollama_base_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen3:1.7b"
+    ollama_model: Literal["qwen3:1.7b"] = "qwen3:1.7b"
     ollama_context_length: int = Field(4096, gt=0)
     whisper_model: str = "base"
     whisper_device: Literal["auto", "cpu", "cuda"] = "auto"

@@ -10,6 +10,9 @@ def include_name(name, kind, _parents):
 
 
 def run(connection):
+    # Python 3.11's sqlite3 otherwise auto-commits DDL before the first DML.
+    if not connection.connection.driver_connection.in_transaction:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
     context.configure(connection=connection, target_metadata=Base.metadata, render_as_batch=True,
                       include_name=include_name)
     with context.begin_transaction():
