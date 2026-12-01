@@ -2,7 +2,7 @@
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey,
     ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, String,
-    Text, UniqueConstraint, func,
+    Text, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import DeclarativeBase
 
@@ -57,6 +57,7 @@ class TranscriptRevision(Row, Base):
     recording_id = parent("recordings")
     number = Column(Integer, nullable=False)
     note = Column(Text)
+    result_info = Column(JSON)
     __table_args__ = (UniqueConstraint("recording_id", "number"), UniqueConstraint("id", "recording_id"))
 
 
@@ -255,6 +256,13 @@ class ProviderUsage(Row, Base):
     service = label()
     model = label()
     audio_seconds = Column(Float, nullable=False, server_default="0")
+    reported_usage = Column(JSON)
+
+
+class ProviderFile(Row, Base):
+    __tablename__ = "provider_files"
+    recording_id = Column(Integer, ForeignKey("recordings.id", ondelete="SET NULL"))
+    remote_name = Column(String, nullable=False, unique=True)
 
 
 class Evaluation(Row, Base):
@@ -275,6 +283,7 @@ class Permission(Row, Base):
 
 class Job(Row, Base):
     __tablename__ = "jobs"
+    recording_id = parent("recordings", optional=True)
     kind = label()
     payload = Column(JSON, nullable=False)
     state = Column(String, nullable=False, server_default="queued")
@@ -289,4 +298,6 @@ class Job(Row, Base):
         CheckConstraint("progress BETWEEN 0 AND 100"),
         CheckConstraint("attempts >= 0 AND max_attempts > 0 AND attempts <= max_attempts"),
         Index("ix_job_queue", "state", "id"),
+        Index("uq_active_transcription", "recording_id", unique=True,
+              sqlite_where=text("kind='transcribe' AND state IN ('queued','processing')")),
     )

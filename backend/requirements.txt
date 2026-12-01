@@ -2,6 +2,8 @@ alembic==1.17.1
     # via -r backend/requirements.in
 annotated-types==0.8.0
     # via pydantic
+av==18.1.1
+    # via -r backend/requirements.in
 anyio==4.16.0
     # via
     #   httpx
