@@ -1,0 +1,1 @@
+"""Configuration and resource ownership."""
