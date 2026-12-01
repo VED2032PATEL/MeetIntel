@@ -1,0 +1,32 @@
+# Private settings and content
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db*
+*.sqlite*
+data/*
+!data/.gitkeep
+*.wav
+*.mp3
+*.mp4
+*.m4a
+*.webm
+*.pdf
+*.pptx
+# Local dependencies and build products
+.tools/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+*.log
+.local/
+.DS_Store
+Thumbs.db
