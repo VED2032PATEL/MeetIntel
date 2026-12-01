@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     allow_cloud_audio: bool = False
     allow_cloud_live_audio: bool = False
     allow_cloud_documents: bool = False
-    allow_paid_api: Literal[False] = False
+    allow_paid_api: bool = False
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_transcription_model: str = "gemini-3.5-transcribe"
@@ -50,10 +50,17 @@ class Settings(BaseSettings):
     enable_diarization: bool = False
     max_upload_size_mb: int = Field(500, gt=0)
     max_document_size_mb: int = Field(50, gt=0)
-    max_concurrent_ai_jobs: Literal[1] = 1
+    max_concurrent_ai_jobs: int = Field(1, ge=1, le=1)
     app_timezone: str = "Asia/Kolkata"
     # Set only after checking the project's tier in Google AI Studio.
     gemini_free_tier_confirmed: bool = False
+
+    @field_validator("allow_paid_api")
+    @classmethod
+    def free_tier_only(cls, value: bool) -> bool:
+        if value:
+            raise ValueError("MeetIntel requires a free-tier project")
+        return value
 
     @field_validator("ollama_base_url")
     @classmethod

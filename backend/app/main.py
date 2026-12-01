@@ -1,0 +1,55 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from filelock import FileLock
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from app.api.routes import router
+from app.core.config import Settings
+from app.core.database import connect, migrate
+from app.core.resources import ResourceManager
+from app.services.ai.policy import ProviderPolicy
+from app.services.ai.providers import Providers
+from app.workers.runner import Worker
+
+
+def create_app(settings=None):
+    @asynccontextmanager
+    async def lifespan(app):
+        s = settings or Settings()
+        engine = connect(s)
+        try:
+            with FileLock(engine.url.database + ".migration.lock", timeout=30):
+                migrate(engine)
+            resources = ResourceManager(s.data_dir)
+            worker = Worker(engine, engine.url.database, resources)
+            app.state.settings = s
+            app.state.engine = engine
+            app.state.worker = worker
+            app.state.policy = ProviderPolicy(s, engine)
+            app.state.providers = Providers(app.state.policy, resources)
+            worker.start()
+            try:
+                yield
+            finally:
+                worker.stop()
+        finally:
+            engine.dispose()
+
+    app = FastAPI(title="MeetIntel", version="0.1.0", lifespan=lifespan,
+                  docs_url=None, redoc_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    @app.middleware("http")
+    async def protect_writes(request: Request, call_next):
+        # Browsers preflight custom headers cross-origin. This application serves no CORS grants.
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.headers.get("X-MeetIntel") != "workspace":
+            return JSONResponse({"detail": "Workspace request header required."}, status_code=403)
+        return await call_next(request)
+
+    app.include_router(router)
+    return app
+
+
+app = create_app()
