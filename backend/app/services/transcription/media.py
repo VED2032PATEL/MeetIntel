@@ -29,6 +29,20 @@ class InvalidMedia(ValueError):
     pass
 
 
+def rename_managed(source, destination):
+    """Briefly retry Windows sharing violations from scanners and sync clients."""
+    from time import sleep
+
+    for attempt in range(5):
+        try:
+            source.rename(destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32) or destination.exists() or attempt == 4:
+                raise
+            sleep(0.05 * (2**attempt))
+
+
 def owner_marker(engine):
     return hashlib.sha256(str(engine.url.database).encode()).hexdigest()
 

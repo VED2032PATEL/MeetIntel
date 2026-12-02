@@ -20,6 +20,7 @@ from app.services.transcription.media import (
     normalize,
     storage_directory,
     owner_marker,
+    rename_managed,
 )
 
 router = APIRouter(prefix="/api")
@@ -130,7 +131,7 @@ async def upload(request: Request, options: Annotated[UploadOptions, Query()]):
                     options.model_dump(include=set(TranscriptionOptions.model_fields))
                 )
                 job_id = new_job(db, row, config) if options.transcribe else None
-                staged.rename(destination)
+                rename_managed(staged, destination)
                 published = True
         except BaseException:
             if published:
@@ -254,11 +255,11 @@ def delete(rid: int, request: Request):
                     )
                 if original and original.exists():
                     tomb = original.with_name(".delete-" + original.name)
-                    original.rename(tomb)
+                    rename_managed(original, tomb)
             db.delete(row)
     except BaseException:
         if tomb and tomb.exists() and not original.exists():
-            tomb.rename(original)
+            rename_managed(tomb, original)
         raise
     if tomb:
         shutil.rmtree(tomb)
