@@ -41,8 +41,62 @@ test("capture survives a caption outage, pause, resume and reload", async ({
     .click();
   await expect(page.getByRole("heading", { name: "Playback" })).toBeVisible();
   await expect
-    .poll(() => page.locator("audio").evaluate((a) => (a as HTMLAudioElement).duration))
+    .poll(() =>
+      page.locator("audio").evaluate((a) => (a as HTMLAudioElement).duration),
+    )
     .toBeGreaterThan(0.3);
+});
+
+test("a disconnected microphone releases its track and keeps the last container fragment", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(
+      navigator.mediaDevices,
+    );
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      const stream = await original(constraints);
+      window.addEventListener(
+        "disconnect-test-microphone",
+        () => {
+          const track = stream.getAudioTracks()[0];
+          track.stop();
+          track.dispatchEvent(new Event("ended"));
+        },
+        { once: true },
+      );
+      return stream;
+    };
+  });
+  await page.goto("/live");
+  await page.getByRole("button", { name: "Start recording" }).click();
+  await expect(page.getByRole("timer")).toContainText("0:01");
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("disconnect-test-microphone")),
+  );
+  await expect(
+    page.getByRole("heading", { name: "Local preview" }),
+  ).toBeVisible({ timeout: 10000 });
+  await page
+    .getByRole("button", { name: "Save recording", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { name: "Playback" })).toBeVisible();
+});
+
+test("denied microphone permission leaves recording controls usable", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      throw new DOMException("Microphone permission denied", "NotAllowedError");
+    };
+  });
+  await page.goto("/live");
+  await page.getByRole("button", { name: "Start recording" }).click();
+  await expect(page.getByRole("alert")).toContainText("permission denied");
+  await expect(
+    page.getByRole("button", { name: "Start recording" }),
+  ).toBeEnabled();
 });
 
 test("real tiny model captions a captured public speech on CPU", async ({

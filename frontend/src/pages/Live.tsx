@@ -166,6 +166,7 @@ export function Live() {
       });
       mic.current = capture;
       await capture.start(options);
+      if (!mounted.current || mic.current !== capture) return;
       void enumerate();
       accumulated.current = 0;
       startClock.current = performance.now();

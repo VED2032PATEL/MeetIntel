@@ -35,6 +35,7 @@ export class Microphone {
   private ack = 0;
   private lastEvent = 0;
   private closing = false;
+  private started = false;
   private finished: Promise<void>;
   private interrupted = false;
 
@@ -91,6 +92,7 @@ export class Microphone {
     await remember(this.draft);
     if (this.closing) return;
     this.recorder.start(500);
+    this.started = true;
     try {
       const ctx = (this.ctx = new AudioContext({ sampleRate: 16000 }));
       const analyser = ctx.createAnalyser();
@@ -236,10 +238,9 @@ export class Microphone {
   async stop() {
     this.closing = true;
     window.clearInterval(this.levelTimer);
-    if (this.recorder.state !== "inactive") {
-      this.recorder.stop();
-      await this.finished;
-    }
+    if (this.recorder.state !== "inactive") this.recorder.stop();
+    // A disconnected device can set inactive before its last dataavailable event.
+    if (this.started) await this.finished;
     this.stream.getTracks().forEach((t) => t.stop());
     if (
       this.node &&
