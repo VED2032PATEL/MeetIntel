@@ -67,14 +67,15 @@ class GeminiTranscribe(Gemini):
 
 class GeminiTranscribeLive(Gemini):
     @asynccontextmanager
-    async def open(self):
+    async def open(self, language=None):
         from google.genai import types
 
         usage_id = self.policy.reserve("live", {"live_audio"})
         with self.client() as client:
             async with client.aio as aio:
                 config = types.LiveConnectConfig(response_modalities=["TEXT"],
-                                                 input_audio_transcription=types.AudioTranscriptionConfig())
+                                                 input_audio_transcription=types.AudioTranscriptionConfig(
+                                                     mode="VERBATIM", language_codes=[language] if language else []))
                 async with aio.live.connect(model=self.settings.gemini_live_model, config=config) as session:
                     yield GeminiStream(session, self.policy, usage_id)
 
@@ -95,6 +96,24 @@ class GeminiStream:
 
     async def end_input(self):
         await self.session.send_realtime_input(audio_stream_end=True)
+
+    async def events(self):
+        while True:
+            received = False
+            async for message in self.session.receive():
+                received = True
+                content = message.server_content
+                if content:
+                    for kind, item in (("interim", content.interim_input_transcription),
+                                       ("final", content.input_transcription)):
+                        if item and item.text:
+                            yield kind, item.text, item.end_offset
+                if message.go_away:
+                    raise ConnectionError("Live service session ended.")
+                if content and content.turn_complete:
+                    yield "turn_end", "", None
+            if not received:
+                raise ConnectionError("The live service disconnected.")
 
     async def results(self):
         """Receive final transcripts for one turn. Call again for subsequent turns."""

@@ -81,10 +81,11 @@ def persist(engine, job, result):
             )
 
 
-def read_transcript(db, rid):
+def read_transcript(db, rid, number=None):
     rev = db.scalar(
         select(TranscriptRevision)
         .where(TranscriptRevision.recording_id == rid)
+        .where(True if number is None else TranscriptRevision.number == number)
         .order_by(TranscriptRevision.number.desc())
         .limit(1)
     )
@@ -117,7 +118,14 @@ def read_transcript(db, rid):
         )
         for s, name in rows
     ]
-    return dict(rev.result_info, revision=rev.number, segments=segments)
+    info = dict(rev.result_info)
+    if info.get("provider") == "gemini" and "speaker_activity" not in info:
+        from .diarization import align
+        intervals = [(w["start_ms"], w["end_ms"], s["speaker"]) for s in segments
+                     if s["speaker"] for w in s["words"]]
+        if intervals:
+            _, info["speaker_activity"] = align([], intervals, info["duration_ms"])
+    return dict(info, revision=rev.number, segments=segments)
 
 
 def execute(worker, job, providers):

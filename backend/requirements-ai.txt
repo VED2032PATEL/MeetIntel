@@ -216,4 +216,6 @@ uvicorn==0.38.0
     #   -c backend/requirements.txt
     #   -r backend/requirements.in
 websockets==17.4
-    # via google-genai
+    # via
+    #   -r backend/requirements.in
+    #   google-genai

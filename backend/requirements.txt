@@ -78,5 +78,7 @@ typing-inspection==0.4.5
     # via
     #   pydantic
     #   pydantic-settings
+websockets==17.4
+    # via -r backend/requirements.in
 uvicorn==0.38.0
     # via -r backend/requirements.in

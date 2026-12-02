@@ -66,7 +66,7 @@ class ProviderPolicy:
             if cap is not None:
                 used = db.scalar(select(func.coalesce(func.sum(ProviderUsage.audio_seconds), 0)).where(
                     ProviderUsage.service == service, ProviderUsage.created_at >= day))
-                if used + seconds > cap * 60:
+                if used + seconds > cap * 60 or (service == "live" and usage_id is None and used >= cap * 60):
                     raise BudgetExceeded("Local audio limit reached.")
             if usage_id is None:
                 record = ProviderUsage(model=model, service=service, audio_seconds=seconds, created_at=current)

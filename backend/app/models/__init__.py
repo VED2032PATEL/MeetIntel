@@ -94,6 +94,18 @@ class LiveSession(Row, Base):
     ended_at = Column(DateTime)
 
 
+class Capture(Base):
+    __tablename__ = "captures"
+    id = Column(String, primary_key=True)
+    status = label()
+    options = Column(JSON, nullable=False)
+    cloud_started = Column(Boolean, nullable=False, server_default="0")
+    ended_at = Column(DateTime)
+    samples = Column(Integer, nullable=False, server_default="0")
+    recording_id = parent("recordings", optional=True)
+    created_at = Column(DateTime, nullable=False, server_default=func.current_timestamp())
+
+
 class Document(Row, Base):
     __tablename__ = "documents"
     recording_id = parent("recordings", optional=True, ondelete="SET NULL")

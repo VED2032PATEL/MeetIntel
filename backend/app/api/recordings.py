@@ -11,7 +11,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Job, ProviderFile, Recording
+from app.models import Capture, Job, ProviderFile, Recording
 from app.schemas.transcription import TranscriptionOptions
 from app.schemas.workspace import JobView
 from app.services.transcription.jobs import new_job, read_transcript
@@ -30,6 +30,7 @@ class UploadOptions(TranscriptionOptions):
     title: str = Query(min_length=1, max_length=200)
     mode: Literal["lecture", "meeting", "general"] = "general"
     transcribe: bool = True
+    capture_id: str | None = Query(None, pattern=r"^[a-f0-9]{32}$")
 
 
 def find_recording(db, rid):
@@ -116,6 +117,15 @@ async def upload(request: Request, options: Annotated[UploadOptions, Query()]):
                 db.add(row)
                 db.flush()
                 rid = row.id
+                if options.capture_id:
+                    capture = db.get(Capture, options.capture_id)
+                    if not capture:
+                        raise HTTPException(404, "Unknown live capture.")
+                    if capture.recording_id:
+                        original_id = capture.recording_id
+                        db.delete(row)
+                        return {"id": original_id, "job_id": None}
+                    capture.recording_id = rid
                 config = TranscriptionOptions.model_validate(
                     options.model_dump(include=set(TranscriptionOptions.model_fields))
                 )

@@ -17,6 +17,7 @@ class Worker:
         self.thread = Thread(target=self.run, name="meetintel-worker", daemon=True)
         self.handlers = {"database_check": self.database_check}
         self.transcribe = None
+        self.diarize = None
         self.recover_files = None
 
     def start(self):
@@ -50,7 +51,7 @@ class Worker:
                 self.stop_event.wait(0.3)
                 continue
             handler = self.handlers.get(job.kind)
-            if handler is None and not (job.kind == "transcribe" and self.transcribe):
+            if handler is None and job.kind not in {"transcribe", "diarize"}:
                 self.queue.finish(job, "No handler is installed for this job type.")
                 continue
             try:
@@ -59,6 +60,8 @@ class Worker:
                     if self.queue.progress(job, 0):
                         if job.kind == "transcribe":
                             self.transcribe(job)
+                        elif job.kind == "diarize":
+                            self.diarize(job)
                         else:
                             handler(job.payload, lambda value: self.queue.progress(job, value))
                 self.queue.finish(job)

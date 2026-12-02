@@ -53,7 +53,11 @@ class Settings(BaseSettings):
         return (ROOT / self.whisper_cache_dir).resolve() if self.whisper_cache_dir else self.data_dir / "models"
     whisper_device: Literal["auto", "cpu", "cuda"] = "auto"
     whisper_cpu_compute_type: str = "int8"
-    whisper_live_model: str = "tiny"
+    whisper_live_model: Literal["tiny", "base"] = "tiny"
+    live_window_seconds: int = Field(5, ge=2, le=15)
+    live_overlap_ms: int = Field(700, ge=100, le=1500)
+    live_frame_ms: int = Field(100, ge=64, le=128)
+    gemini_live_session_minutes: int = Field(10, ge=1, le=10)
     enable_cpu_fallback: bool = True
     hf_token: SecretStr = SecretStr("")
     enable_diarization: bool = False
