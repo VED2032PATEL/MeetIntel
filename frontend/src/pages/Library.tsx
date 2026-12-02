@@ -16,11 +16,25 @@ interface Entry {
   provider: string | null;
   duration_ms: number | null;
 }
+const preferenceKey = "meetintel.library.filters";
+function savedFilters(): Record<string, string> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferenceKey) || "{}");
+    return Object.fromEntries(
+      Object.entries(saved).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
 export function Library() {
   const [rows, setRows] = useState<Entry[]>([]),
     [error, setError] = useState(""),
     [loaded, setLoaded] = useState(false);
-  const [filter, setFilter] = useState<Record<string, string>>({}),
+  const [filter, setFilter] = useState(savedFilters),
     [editing, setEditing] = useState<Entry | null>(null),
     [tagInput, setTagInput] = useState("");
   useEffect(() => {
@@ -44,6 +58,13 @@ export function Library() {
       active = false;
     };
   }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(preferenceKey, JSON.stringify(filter));
+    } catch {
+      // Restricted browser storage still permits filtering the current view.
+    }
+  }, [filter]);
   const change = (key: string, v: string) =>
     setFilter((f) => ({ ...f, [key]: v }));
   async function save(row: Entry) {

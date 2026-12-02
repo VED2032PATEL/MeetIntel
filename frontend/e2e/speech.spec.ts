@@ -53,5 +53,8 @@ test("local speech upload, transcript persistence and timestamp seeking", async 
   await page.getByLabel("Tags (comma separated)").fill("history, speech");
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.reload();
+  await expect(page.getByLabel("Find a recording")).toHaveValue(
+    "Public speech playback test",
+  );
   await expect(page.getByText(/Lectures · history · speech/)).toBeVisible();
 });
