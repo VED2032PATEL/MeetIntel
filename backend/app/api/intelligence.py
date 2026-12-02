@@ -229,12 +229,8 @@ def usage(request: Request):
         fallbacks = {
             "generation": db.scalar(
                 select(func.count())
-                .select_from(Artifact)
-                .where(
-                    func.json_extract(Artifact.details, "$.fallback_reason").is_not(
-                        None
-                    )
-                )
+                .select_from(Job)
+                .where(Job.kind=="generate",func.json_extract(Job.payload, "$.fallback_reason").is_not(None))
             ),
             "batch": db.scalar(
                 select(func.count())

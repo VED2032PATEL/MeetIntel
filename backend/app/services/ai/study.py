@@ -491,7 +491,7 @@ def generate(state, job):
                     .order_by(Artifact.id.desc())
                 )
                 if existing and not s.regenerate:
-                    finish(state, job, existing.id)
+                    finish(state, job, existing.id, reason)
                     return
             if provider == "deterministic":
                 items, stats = deterministic(units)
@@ -639,7 +639,7 @@ def generate(state, job):
                 db.flush()
                 db.add(ArtifactSource(artifact_id=art.id, source_id=source.id))
                 unique[identity] = source.id
-        db.get(Job, job.id).payload = dict(payload, artifact_id=art.id)
+        db.get(Job, job.id).payload = dict(payload, artifact_id=art.id, fallback_reason=reason, cache_hit=False)
         db.execute(delete(GenerationPart).where(GenerationPart.job_id == job.id))
         row = db.get(Job, job.id)
         row.state = "completed"
@@ -647,8 +647,9 @@ def generate(state, job):
         row.finished_at = now()
 
 
-def finish(state, job, aid):
+def finish(state, job, aid, reason):
     with state.engine.begin() as conn:
+        conn.execute(delete(GenerationPart).where(GenerationPart.job_id == job.id))
         conn.execute(
             update(Job)
             .where(
@@ -657,7 +658,7 @@ def finish(state, job, aid):
                 Job.attempts == job.attempts,
             )
             .values(
-                payload=dict(job.payload, artifact_id=aid),
+                payload=dict(job.payload, artifact_id=aid, fallback_reason=reason,cache_hit=True),
                 state="completed",
                 progress=100,
                 finished_at=now(),

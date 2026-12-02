@@ -102,6 +102,17 @@ class GeminiStream:
             received = False
             async for message in self.session.receive():
                 received = True
+                metadata = getattr(message, "usage_metadata", None)
+                if metadata:
+                    from sqlalchemy.orm import Session
+                    from app.models import ProviderUsage
+                    with Session(self.policy.engine) as db, db.begin():
+                        row = db.get(ProviderUsage, self.usage_id)
+                        report = dict(row.reported_usage or {})
+                        for key, value in (("input_tokens", metadata.prompt_token_count),
+                                           ("output_tokens", metadata.response_token_count)):
+                            if value is not None: report[key] = value
+                        row.reported_usage = report
                 content = message.server_content
                 if content:
                     for kind, item in (("interim", content.interim_input_transcription),
