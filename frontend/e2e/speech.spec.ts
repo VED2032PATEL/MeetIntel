@@ -36,4 +36,22 @@ test("local speech upload, transcript persistence and timestamp seeking", async 
     )
     .toBeCloseTo(last, 2);
   await expect(page.getByText(/ask/i).last()).toBeVisible();
+  await page.getByRole("button", { name: "Edit transcript" }).click();
+  await page.getByLabel("Segment text").first().fill("Reviewed नमस्ते");
+  await page.getByRole("button", { name: "Save revision" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Transcript · revision 2" }),
+  ).toBeVisible();
+  await page.getByLabel("Find in transcript").fill("नमस्ते");
+  await expect(page.locator("mark")).toHaveText("नमस्ते");
+  await page.getByLabel("Revision history").selectOption("1");
+  await expect(page.locator("mark")).toHaveCount(0);
+  await page.goto("/recordings");
+  await page.getByLabel("Find a recording").fill("Public speech playback test");
+  await page.getByRole("button", { name: "Organize" }).click();
+  await page.getByLabel("Folder", { exact: true }).last().fill("Lectures");
+  await page.getByLabel("Tags (comma separated)").fill("history, speech");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.reload();
+  await expect(page.getByText(/Lectures · history · speech/)).toBeVisible();
 });

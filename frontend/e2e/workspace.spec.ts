@@ -18,7 +18,7 @@ test("navigation works on a narrow viewport and planned routes describe availabi
   await expect(page.getByRole("heading", {name: "No documents yet"})).toBeVisible();
   await page.getByRole("button", {name:"Open navigation"}).click();
   await page.getByRole("link", {name:"Live Recording", exact:true}).click();
-  await expect(page.getByText("Planned for a later development phase.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start recording" })).toBeVisible();
   expect(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
