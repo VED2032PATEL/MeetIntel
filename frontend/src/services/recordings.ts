@@ -16,6 +16,7 @@ export const defaults: Options = {
   cloud_consent: false,
 };
 export interface Segment {
+  id: number;
   start_ms: number;
   end_ms: number;
   text: string;
@@ -23,6 +24,7 @@ export interface Segment {
   words: { start_ms: number; end_ms: number; text: string }[];
 }
 export interface Transcript {
+  speaker_activity?: {speaking_ms:Record<string,number>; intervals:Record<string,[number,number][]>};
   text: string;
   provider: string;
   model: string;

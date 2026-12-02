@@ -1,3 +1,4 @@
+import { TranscriptEditor } from "../components/TranscriptEditor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -87,6 +88,48 @@ export function RecordingDetail() {
         ) : (
           <p>Playback unavailable.</p>
         )}
+        {row.playback_available && (
+          <div className="actions">
+            <button
+              onClick={() => {
+                if (player.current)
+                  player.current.currentTime = Math.max(
+                    0,
+                    player.current.currentTime - 10,
+                  );
+              }}
+            >
+              Back 10 s
+            </button>
+            <button
+              onClick={() => {
+                if (player.current)
+                  player.current.currentTime = Math.min(
+                    player.current.duration,
+                    player.current.currentTime + 10,
+                  );
+              }}
+            >
+              Forward 10 s
+            </button>
+            <label>
+              Playback speed{" "}
+              <select
+                defaultValue="1"
+                onChange={(e) => {
+                  if (player.current)
+                    player.current.playbackRate = Number(e.target.value);
+                }}
+              >
+                {[0.5, 0.75, 1, 1.25, 1.5, 2].map((n) => (
+                  <option key={n} value={n}>
+                    {n}×
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
         {job && <ProcessingJob job={job} refresh={refresh} />}
       </section>
       <section className="panel media-form">
@@ -115,33 +158,18 @@ export function RecordingDetail() {
                 {w}
               </p>
             ))}
-            <ol className="transcript">
-              {tr.segments.map((s, i) => (
-                <li
-                  key={i}
-                  className={
-                    now >= s.start_ms && now < s.end_ms ? "current" : ""
-                  }
-                >
-                  <button
-                    className="timestamp"
-                    aria-label={"Seek to " + timecode(s.start_ms)}
-                    onClick={() => {
-                      if (player.current) {
-                        player.current.currentTime = s.start_ms / 1000;
-                        setNow(s.start_ms);
-                      }
-                    }}
-                  >
-                    {timecode(s.start_ms)}
-                  </button>
-                  <div>
-                    {s.speaker && <strong>{s.speaker} </strong>}
-                    {s.text}
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <TranscriptEditor
+              id={id}
+              tr={tr}
+              now={now}
+              refresh={refresh}
+              seek={(ms) => {
+                if (player.current) {
+                  player.current.currentTime = ms / 1000;
+                  setNow(ms);
+                }
+              }}
+            />
             {!tr.segments.length && <p>No speech segments.</p>}
           </>
         ) : (
