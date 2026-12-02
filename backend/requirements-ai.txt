@@ -13,6 +13,8 @@ anyio==4.16.0
     #   httpx
     #   httpx2
     #   starlette
+pymupdf==1.26.7
+defusedxml==0.7.1
 av==18.1.1
     # via faster-whisper
 certifi==2026.11.20

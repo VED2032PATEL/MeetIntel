@@ -23,6 +23,9 @@ data/*
 .tools/
 .venv/
 .venv-diarization/
+.venv-docling/
+.venv-embeddings/
+*.docx
 __pycache__/
 .pytest_cache/
 *.py[cod]

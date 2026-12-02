@@ -108,6 +108,7 @@ class Capture(Base):
 
 class Document(Row, Base):
     __tablename__ = "documents"
+    local_only = Column(Boolean, nullable=False, server_default="1")
     recording_id = parent("recordings", optional=True, ondelete="SET NULL")
     folder_id = parent("folders", optional=True, ondelete="SET NULL")
     title = label()
@@ -116,6 +117,7 @@ class Document(Row, Base):
 
 class DocumentRevision(Row, Base):
     __tablename__ = "document_revisions"
+    info = Column(JSON)
     document_id = parent("documents")
     number = Column(Integer, nullable=False)
     file_path = body()
@@ -124,6 +126,7 @@ class DocumentRevision(Row, Base):
 
 class Page(Row, Base):
     __tablename__ = "document_pages"
+    info = Column(JSON)
     document_id = Column(Integer, nullable=False)
     revision_id = Column(Integer, nullable=False)
     number = Column(Integer, nullable=False)
@@ -169,6 +172,8 @@ class Source(Row, Base):
 
 class Artifact(Row, Base):
     __tablename__ = "artifacts"
+    details = Column(JSON)
+    cache_key = Column(String, index=True)
     kind = label()
     content = body()
     provider = label()
@@ -275,6 +280,13 @@ class ProviderFile(Row, Base):
     __tablename__ = "provider_files"
     recording_id = Column(Integer, ForeignKey("recordings.id", ondelete="SET NULL"))
     remote_name = Column(String, nullable=False, unique=True)
+
+
+class GenerationPart(Base):
+    __tablename__ = "generation_parts"
+    job_id = Column(Integer, ForeignKey("jobs.id",ondelete="CASCADE"),primary_key=True)
+    digest = Column(String,primary_key=True)
+    content = Column(JSON,nullable=False)
 
 
 class Evaluation(Row, Base):

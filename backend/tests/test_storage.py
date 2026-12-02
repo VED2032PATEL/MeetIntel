@@ -55,4 +55,4 @@ def test_migration_roundtrip(engine):
         config.attributes["connection"] = conn
         command.downgrade(config, "base")
         command.upgrade(config, "head")
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0005"
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0006"
