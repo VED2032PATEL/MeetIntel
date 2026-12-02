@@ -1,15 +1,15 @@
 # Feature matrix
 
-| Approved capability | Implementation through Phase 2 | User-facing availability |
+| Approved capability | Implementation through Phase 3 | User-facing availability |
 | --- | --- | --- |
 | Local workspace and offline operation | FastAPI, Vite, Windows scripts, local storage, connectivity and health | Dashboard, diagnostics and all ten routes |
 | Processing control | Persistent FIFO jobs, progress, cancellation, bounded retry, restart recovery and exclusive local workload lock | Database check, job history and eligible actions |
 | Privacy and hybrid routing | Offline, online and automatic policy, free-tier confirmation, independent data consents and local usage reservations | Runtime configuration and persisted consent controls in Settings |
-| Recording management and organization | Streamed imports, decoded metadata, managed originals and normalized WAV audio | Upload, browse, inspect, retry and delete recordings. Folder/tag editing is planned. |
+| Recording management and organization | Streamed imports, normalized media, folders, tags, favourites and recording-owned rows | Rename, organize, delete, filter and sort in Recordings. Privacy filters display recorded cloud authorization. |
 | Batch ASR in English, Hindi and Hinglish | Multilingual Whisper with VAD and word times. Dedicated Gemini verbatim transcription with chunk reconciliation, quota reservations and scoped consent. | Local, Cloud and Automatic selections. Real English CPU inference verified. Gemini service access and Hindi/Hinglish quality remain unverified. |
-| Live microphone transcription | Live contract, Gemini session adapter and session schema | Microphone capture, local streaming and live transcript UI are planned. |
-| Diarization and synchronized playback | Browser range playback and recording-relative timestamps. Gemini speaker labels stay scoped to their source chunk. | Click a segment to seek; available speakers appear beside the text. Local Pyannote is planned. |
-| Editable transcripts and history | Recording-owned revision and segment identities | Editor and history navigation are planned. |
+| Live microphone transcription | MediaRecorder drafts, PCM worklet, sequenced WebSocket frames, local CPU Whisper and consent-gated Gemini Live | Record, pause, resume, preview and save. Real local captions and browser recovery verified. Google service access requires an opt-in smoke. |
+| Diarization and synchronized playback | Optional offline Community-1 pipeline, interval alignment, overlapping activity and reuse of batch cloud labels | Speaker activity, renaming, timing and playback controls. Community-1 inference requires gated weights and a separate environment. |
+| Editable transcripts and history | Immutable revisions with optimistic concurrency, segment edits and word-alignment invalidation | Search and highlight, edit, save, discard and browse earlier revisions. Download SRT, WebVTT or timestamped TXT. |
 | PDF/PPTX, slides and OCR | Documents, revisions, pages, slides, elements and extraction protocol | Read-only document library. Import, Docling OCR and PowerPoint extraction are planned. |
 | Gemini and Ollama generation | Optional real adapters and guarded routing | Maintainer probes. Notes, summaries, definitions and chapter workflows are planned. |
 | Decisions, action items and deadlines | Generated artifact, action item, task and calendar schema | Extraction and task management UI are planned. |

@@ -1,5 +1,23 @@
 # Development status
 
+## Phase 3 · live recording, speakers and the recording library
+
+The live workspace records microphone audio to recoverable browser drafts and runs captions on a separate stream. Local Whisper uses multilingual tiny or base on CPU. The Gemini Live adapter supports verbatim interim and finalized captions, independent live consent, session and daily limits, and local fallback in Automatic mode. The library stores recording organization, and the editor saves immutable revisions and exports final timestamps. Optional Community-1 speaker analysis runs offline in a separate environment. [Windows workflows and model access](LIVE_RECORDING.md)
+
+### Verification on December 2, 2026
+
+| Check | Observed result |
+| --- | --- |
+| Phase 2 baseline | 62 Pytest, three Vitest and four Edge Playwright tests passed before Phase 3 changes, including real CPU batch inference. |
+| Phase 3 regression | 71 Pytest, four Vitest and eight Edge Playwright tests passed. TypeScript and the Vite production build succeeded. The backend suite reported one upstream Starlette/AnyIO test-client deprecation warning. |
+| Clean Windows installation | Ran the project setup with Python 3.11 and AI dependencies in a disposable checkout. Health and diagnostics responded. Migration reached 0005 and Alembic found no schema drift. |
+| Real local inference | The standalone live WebSocket smoke produced three finalized tiny-model captions from the checksum-verified JFK clip. The base batch smoke produced 22 timed words on CPU after reporting the unavailable CUDA runtime DLL. These are observations for one clip. |
+| Browser capture and recovery | Edge captured public audio using an emulated microphone, streamed PCM, displayed real captions and saved playable audio. Tests verified pause/resume, reload recovery after a caption outage, denied permission and device disconnection. |
+| Editing and organization | Verified revision isolation, stale-edit rejection, word-timing invalidation, Unicode subtitle formatting and deletion. Edge edited the real transcript, reopened an earlier revision, saved a folder and tags, and restored a library filter on reload. |
+| Cloud and diarization coverage | Tests exercised provider events, independent consent, quota fallback, duplicate frames and speaker overlap alignment. A physical microphone, authenticated Google Live session and gated Community-1 inference still require operator verification. |
+
+The running Phase 2 backend must be restarted to register the new HTTP and WebSocket routes. The browser guide includes separate physical microphone, real local inference and explicitly authorized Gemini Live workflows.
+
 ## Phase 2 · hybrid speech recognition and media processing
 
 ### Verification on December 2, 2026

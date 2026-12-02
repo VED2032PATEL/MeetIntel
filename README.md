@@ -2,7 +2,7 @@
 
 **Hybrid AI-Powered Lecture and Meeting Intelligence System**
 
-MeetIntel is a local-first Windows application for turning recordings and lecture materials into searchable knowledge. Phase 2 adds audio and video ingestion, hybrid batch transcription and timestamp-synchronized playback. The local workflow runs without credentials, Docker or an NVIDIA GPU.
+MeetIntel records, transcribes and organizes lectures and meetings on Windows. Phase 3 adds live microphone captions, recoverable browser recordings, speaker analysis, transcript revisions and subtitle downloads. Local recognition runs on CPU without credentials. [Live recording, diarization and verification](docs/LIVE_RECORDING.md)
 
 ![MeetIntel dashboard showing an empty library, processing queue and offline runtime](docs/workspace.png)
 
@@ -13,6 +13,7 @@ Use 64-bit Python 3.11, Node.js 22.12 or later, npm and PowerShell. Setup downlo
 ```powershell
 .\scripts\setup.ps1
 .\.venv\Scripts\python.exe scripts/download_model.py base
+.\.venv\Scripts\python.exe scripts/download_model.py tiny
 .\scripts\start.ps1
 ```
 
