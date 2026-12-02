@@ -1,4 +1,5 @@
 import { TranscriptEditor } from "../components/TranscriptEditor";
+import { Attached } from "./Documents";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -80,6 +81,7 @@ export function RecordingDetail() {
             ref={player}
             controls
             preload="metadata"
+            onLoadedMetadata={e=>{const ms=Number(new URLSearchParams(location.search).get("ms"));if(ms>0)e.currentTarget.currentTime=ms/1000;}}
             src={`/api/recordings/${id}/playback`}
             onTimeUpdate={() =>
               setNow((player.current?.currentTime || 0) * 1000)
@@ -133,6 +135,7 @@ export function RecordingDetail() {
         {job && <ProcessingJob job={job} refresh={refresh} />}
       </section>
       <section className="panel media-form">
+        <Attached id={id}/>
         <h2>Transcript{tr && " · revision " + tr.revision}</h2>
         {tr ? (
           <>
