@@ -97,6 +97,16 @@ The browser starts MediaRecorder independently of the caption service. A manifes
 5. Google sessions use verbatim mode, an optional BCP-47 hint, continuous receive across turns, per-chunk permission and rolling quota checks, and an end-of-input signal. The backend reserves sent audio duration locally. It bounds transient setup retries and drains final captions briefly before closing. The browser measures latency only when capture time can be associated with a caption. Unacknowledged cloud frames are never replayed to a fallback provider.
 6. Migration 0005 stores live capture state, timing and the optional saved recording reference. Restart marks open sessions interrupted. Captions remain ephemeral. Saving and final transcription establish recording-relative times against the full independent MediaRecorder track. Each manual edit and speaker analysis creates a new transcript revision under a write transaction. Subtitles read only completed batch-derived revisions.
 
+## Document and generation lifecycle
+
+Migration 0006 adds document privacy, extraction metadata, artifact provenance, lookup keys and validated generation checkpoints. The upload path writes only server-named files below the local documents directory. Package validation precedes registration. The queue uses the same exclusive resource slot for extraction, diarization, speech and generation. Extraction persists pages in reading order. Results become selectable only after the worker completes; retry rebuilds partial pages.
+
+Generation pins the latest selected revisions when the job is created. Each document element and transcript segment receives a stable input ID. Cloud routing intersects the workspace policy, operator configuration, source-local restrictions and the request's per-type confirmations. Each outgoing attempt reserves shared Google quota. Bounded map requests process all selected source text. Large selections also receive hierarchical reduction, while granular map results remain in the artifact. Oversized selections or invalid/incomplete provider output fail visibly. Validated parts are checkpointed to SQLite by request digest for interrupted-job retries.
+
+The persisted artifact includes the task, language, source revision IDs, cited element/segment locators, model and provider, prompt version, parameters, observed usage, latency and fallback reason. Artifact-source joins enforce ownership while a separate immutable locator snapshot preserves the context of deleted sources. Revision comparisons mark stale artifacts when read. The editor excludes manual edits from model cache hits. Connectivity failures can select an eligible local engine; deterministic results remain independently labelled.
+
+[Configuration, installation and operator verification](DOCUMENT_INTELLIGENCE.md)
+
 ## Schema evolution
 
 Start from an empty database with `alembic upgrade head`. Version 0001 contains the frozen relational schema. Version 0002 installs FTS5 and its triggers. Migrations run on startup under a file lock and enable SQLite foreign keys, WAL and a busy timeout. Review generated migrations before commit, especially composite constraints and manually managed FTS objects. The storage tests exercise upgrade, downgrade, re-upgrade, source ownership and cascading index changes.

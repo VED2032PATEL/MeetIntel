@@ -4,6 +4,8 @@
 
 MeetIntel records, transcribes and organizes lectures and meetings on Windows. Phase 3 adds live microphone captions, recoverable browser recordings, speaker analysis, transcript revisions and subtitle downloads. Local recognition runs on CPU without credentials. [Live recording, diarization and verification](docs/LIVE_RECORDING.md)
 
+Phase 4 adds revisioned document uploads, attached lecture materials, and cited lecture, meeting and interview study artifacts. Core extraction and deterministic summaries work offline. [Document intelligence and provider setup](docs/DOCUMENT_INTELLIGENCE.md)
+
 ![MeetIntel dashboard showing an empty library, processing queue and offline runtime](docs/workspace.png)
 
 ## Run locally

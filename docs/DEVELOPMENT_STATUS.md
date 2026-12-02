@@ -1,5 +1,20 @@
 # Development status
 
+## Phase 4 · document intelligence and generation
+
+Implemented five document formats, local text previews, attachments, immutable document revisions, cited study artifacts, structured provider calls, checkpointed processing and deterministic fallback. Documents default to local-only generation. The recording workspace links to its materials. Study tools includes lecture, meeting and general tasks, revision-aware history, citation navigation, quiz scoring, flashcards and editing.
+
+| Verification | Observed result |
+| --- | --- |
+| Phase 3 baseline | 71 backend, four frontend and eight Edge tests passed before Phase 4 changes, including real CPU speech recognition. |
+| Phase 4 regression | 81 backend tests, five frontend tests and nine Edge tests passed. TypeScript and the Vite production build succeeded. Edge generated document-only study material, followed a citation to the source and removed the document. |
+| Clean Windows setup | A disposable Python 3.11 core installation ran the Windows setup script, upgraded SQLite to 0006, passed pip dependency checks and reported no Alembic schema drift. |
+| Extraction | PDF page text, scanned-page detection, encrypted PDFs, OOXML slide ordering, notes, tables, Word headings and unsafe package rejection were exercised. Local OCR recovered “Angular momentum is conserved.” from a raster-only PDF using the downloaded English and Hindi fast language packs. |
+| Reliability and grounding | Tests covered document revision invalidation, artifact persistence, caching, combined inputs, independent privacy gates, quota exhaustion, invalid JSON, exact quote validation, missing deadlines, complete chunk coverage and retry from validated partial results. |
+| Optional integrations | Ollama was unavailable locally. Authenticated Google generation, optional Docling layout inference and MiniLM matching were not run. The model adapters have separate real-provider smoke commands. Structured-output test doubles are confined to tests. |
+
+The first combined regression run encountered a Windows sharing failure while renaming a recording directory. Managed media publication now briefly retries transient Windows sharing errors, and subsequent runs passed. [Windows setup and provider verification](DOCUMENT_INTELLIGENCE.md)
+
 ## Phase 3 · live recording, speakers and the recording library
 
 The live workspace records microphone audio to recoverable browser drafts and runs captions on a separate stream. Local Whisper uses multilingual tiny or base on CPU. The Gemini Live adapter supports verbatim interim and finalized captions, independent live consent, session and daily limits, and local fallback in Automatic mode. The library stores recording organization, and the editor saves immutable revisions and exports final timestamps. Optional Community-1 speaker analysis runs offline in a separate environment. [Windows workflows and model access](LIVE_RECORDING.md)
