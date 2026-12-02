@@ -71,7 +71,7 @@ class GeminiTranscribeLive(Gemini):
         from google.genai import types
 
         usage_id = self.policy.reserve("live", {"live_audio"})
-        with self.client() as client:
+        with self.policy.measure(usage_id), self.client() as client:
             async with client.aio as aio:
                 config = types.LiveConnectConfig(response_modalities=["TEXT"],
                                                  input_audio_transcription=types.AudioTranscriptionConfig(

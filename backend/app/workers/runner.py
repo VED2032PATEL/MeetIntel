@@ -16,6 +16,7 @@ class Worker:
         self.stop_event = Event()
         self.thread = Thread(target=self.run, name="meetintel-worker", daemon=True)
         self.handlers = {"database_check": self.database_check}
+        self.job_handlers = {}
         self.transcribe = None
         self.diarize = None
         self.recover_files = None
@@ -51,14 +52,16 @@ class Worker:
                 self.stop_event.wait(0.3)
                 continue
             handler = self.handlers.get(job.kind)
-            if handler is None and job.kind not in {"transcribe", "diarize"}:
+            if handler is None and job.kind not in {"transcribe", "diarize"} and job.kind not in self.job_handlers:
                 self.queue.finish(job, "No handler is installed for this job type.")
                 continue
             try:
                 # Every local handler, including future OCR and diarization, enters here.
                 with self.resources.acquire():
                     if self.queue.progress(job, 0):
-                        if job.kind == "transcribe":
+                        if job.kind in self.job_handlers:
+                            self.job_handlers[job.kind](job)
+                        elif job.kind == "transcribe":
                             self.transcribe(job)
                         elif job.kind == "diarize":
                             self.diarize(job)

@@ -161,6 +161,10 @@ async def stream(ws: WebSocket, sid: str):
 
     async def start_local():
         nonlocal local
+        if options.provider == "automatic":
+            with Session(state.engine) as db, db.begin():
+                capture=db.get(Capture,sid)
+                capture.options=dict(capture.options, fallback="Local live captions selected")
         selection = options.model or state.settings.whisper_live_model
         local = LocalWindows(state.providers.local_batch, selection, options.language)
         await emit("status", message="Loading local captions")

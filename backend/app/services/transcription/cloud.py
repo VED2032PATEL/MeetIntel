@@ -74,29 +74,36 @@ def process_chunk(adapter, client, chunk, options, recording_id, checkpoint, war
         config["language_codes"] = hints[options.language]
     for attempt in range(policy.settings.gemini_max_retries + 1):
         checkpoint()
-        policy.reserve("batch", {"audio"}, chunk.duration_ms / 1000)
+        upload_id = policy.reserve("batch", {"audio"}, chunk.duration_ms / 1000)
         remote = None
         try:
-            remote = client.files.upload(file=str(chunk.path))
+            with policy.measure(upload_id):
+                remote = client.files.upload(file=str(chunk.path))
             with Session(policy.engine) as db, db.begin():
                 db.add(ProviderFile(recording_id=recording_id, remote_name=remote.name))
             checkpoint()
             usage_id = policy.reserve("batch", {"audio"})
-            result = client.interactions.create(
-                model=policy.settings.gemini_transcription_model,
-                input=[{"type": "audio", "uri": remote.uri, "mime_type": "audio/wav"}],
-                generation_config={"transcription_config": config},
-                store=False,
-                timeout=policy.settings.gemini_timeout_seconds,
-                automatic_continuation=False,
-            )
+            with policy.measure(usage_id):
+                result = client.interactions.create(
+                    model=policy.settings.gemini_transcription_model,
+                    input=[
+                        {"type": "audio", "uri": remote.uri, "mime_type": "audio/wav"}
+                    ],
+                    generation_config={"transcription_config": config},
+                    store=False,
+                    timeout=policy.settings.gemini_timeout_seconds,
+                    automatic_continuation=False,
+                )
             usage = getattr(result, "usage", None)
             if usage:
                 with Session(policy.engine) as db, db.begin():
                     db.get(ProviderUsage, usage_id).reported_usage = {
-                        k: v
-                        for k, v in usage.model_dump().items()
-                        if isinstance(v, int)
+                        **(db.get(ProviderUsage, usage_id).reported_usage or {}),
+                        **{
+                            k: v
+                            for k, v in usage.model_dump().items()
+                            if isinstance(v, int)
+                        },
                     }
             checkpoint()
             return parse_response(result, chunk)

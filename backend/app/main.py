@@ -10,6 +10,9 @@ from app.models import Capture
 from app.api.live import router as live_router
 from app.api.management import router as management_router
 from app.services.transcription.diarization import execute as diarize
+from app.api.documents import router as document_router, extract_job
+from app.api.intelligence import router as study_router
+from app.services.ai.study import generate
 from app.api.routes import router
 from app.api.recordings import router as media_router
 from app.services.transcription.jobs import execute
@@ -40,6 +43,7 @@ def create_app(settings=None):
             worker.transcribe = lambda job: execute(worker, job, app.state.providers)
             worker.recover_files = lambda: recover_files(engine, s.data_dir)
             worker.diarize = lambda job: diarize(worker, job, s)
+            worker.job_handlers = {"extract": lambda job: extract_job(app.state, job), "generate": lambda job: generate(app.state, job)}
             worker.start()
             with engine.begin() as conn:
                 conn.execute(update(Capture).where(Capture.status.in_(("connected", "ready"))).values(status="interrupted"))
@@ -63,6 +67,8 @@ def create_app(settings=None):
 
     app.include_router(router)
     app.include_router(media_router)
+    app.include_router(document_router)
+    app.include_router(study_router)
     app.include_router(management_router)
     app.include_router(live_router)
     return app

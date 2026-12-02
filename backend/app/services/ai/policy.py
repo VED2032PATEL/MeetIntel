@@ -1,4 +1,6 @@
 from datetime import timedelta
+from contextlib import contextmanager
+from time import monotonic
 
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
@@ -78,6 +80,20 @@ class ProviderPolicy:
                 record.audio_seconds += seconds
             db.flush()
             return record.id
+
+    @contextmanager
+    def measure(self, usage_id):
+        start = monotonic()
+        status = "success"
+        try:
+            yield
+        except BaseException as exc:
+            status = "quota_error" if getattr(exc, "code", None) == 429 or isinstance(exc, BudgetExceeded) else "error"
+            raise
+        finally:
+            with Session(self.engine) as db, db.begin():
+                row = db.get(ProviderUsage, usage_id)
+                row.reported_usage = dict(row.reported_usage or {}, status=status, latency_seconds=monotonic()-start)
 
     def dispatch(self, service, scopes, local, cloud):
         """Select lazily so a denied request cannot instantiate a cloud client."""
