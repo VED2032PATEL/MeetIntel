@@ -1,0 +1,353 @@
+{
+  "k": 2,
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2@e8f8c211226b894fcb81acc59f3b34ba3efd5f42/quint8-avx2/mean/128-v1",
+  "minimum": 0.35,
+  "modes": {
+    "keyword": {
+      "queries": [
+        {
+          "query": "What can you do for your country?",
+          "judgment": "project-proposed",
+          "found": [
+            "speech"
+          ],
+          "latency_ms": 4.87,
+          "request_ms": 2.2,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "When did Kennedy deliver his inaugural address?",
+          "judgment": "project-proposed",
+          "found": [
+            "archive"
+          ],
+          "latency_ms": 1.97,
+          "request_ms": 2.1,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Kennedy inaugural address date and what you can do for your country",
+          "judgment": "project-proposed",
+          "found": [
+            "speech",
+            "archive"
+          ],
+          "latency_ms": 3.51,
+          "request_ms": 3.11,
+          "precision": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "खोज कहाँ चलती है?",
+          "judgment": "project-proposed",
+          "found": [
+            "guide"
+          ],
+          "latency_ms": 5.02,
+          "request_ms": 2.23,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Which volcano erupted?",
+          "judgment": "project-proposed",
+          "found": [],
+          "latency_ms": 1.36,
+          "request_ms": 1.41,
+          "precision": null,
+          "recall": null,
+          "rr": null,
+          "abstained": true
+        },
+        {
+          "query": "1900 में, पदक के स्थान पर विजेताओं को क्या प्रदान किया गया?",
+          "judgment": "published-human",
+          "found": [],
+          "latency_ms": 1.94,
+          "request_ms": 2.41,
+          "precision": 0.0,
+          "recall": 0.0,
+          "rr": 0,
+          "abstained": null
+        },
+        {
+          "query": "In 1900, what were the winners awarded in place of medals?",
+          "judgment": "published-human",
+          "found": [],
+          "latency_ms": 2.32,
+          "request_ms": 1.86,
+          "precision": 0.0,
+          "recall": 0.0,
+          "rr": 0,
+          "abstained": null
+        },
+        {
+          "query": "Had HEFCW done any assessment of the effect of underfunding research?",
+          "judgment": "published-human",
+          "found": [
+            "committee"
+          ],
+          "latency_ms": 2.86,
+          "request_ms": 3.01,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        }
+      ],
+      "published_annotations": {
+        "precision": 0.1667,
+        "recall": 0.3333,
+        "rr": 0.3333
+      },
+      "precision": 0.4286,
+      "recall": 0.7143,
+      "rr": 0.7143,
+      "latency_ms": 2.9812,
+      "request_ms": 2.2912
+    },
+    "semantic": {
+      "queries": [
+        {
+          "query": "What can you do for your country?",
+          "judgment": "project-proposed",
+          "found": [
+            "speech"
+          ],
+          "latency_ms": 13.04,
+          "request_ms": 1629.0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "When did Kennedy deliver his inaugural address?",
+          "judgment": "project-proposed",
+          "found": [
+            "archive"
+          ],
+          "latency_ms": 22.45,
+          "request_ms": 1657.21,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Kennedy inaugural address date and what you can do for your country",
+          "judgment": "project-proposed",
+          "found": [
+            "archive"
+          ],
+          "latency_ms": 19.37,
+          "request_ms": 1501.8,
+          "precision": 0.5,
+          "recall": 0.5,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "खोज कहाँ चलती है?",
+          "judgment": "project-proposed",
+          "found": [
+            "guide"
+          ],
+          "latency_ms": 15.72,
+          "request_ms": 1770.14,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Which volcano erupted?",
+          "judgment": "project-proposed",
+          "found": [],
+          "latency_ms": 16.07,
+          "request_ms": 1899.46,
+          "precision": null,
+          "recall": null,
+          "rr": null,
+          "abstained": true
+        },
+        {
+          "query": "1900 में, पदक के स्थान पर विजेताओं को क्या प्रदान किया गया?",
+          "judgment": "published-human",
+          "found": [
+            "olympics"
+          ],
+          "latency_ms": 29.3,
+          "request_ms": 1542.82,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "In 1900, what were the winners awarded in place of medals?",
+          "judgment": "published-human",
+          "found": [
+            "olympics"
+          ],
+          "latency_ms": 20.39,
+          "request_ms": 1393.89,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Had HEFCW done any assessment of the effect of underfunding research?",
+          "judgment": "published-human",
+          "found": [
+            "committee"
+          ],
+          "latency_ms": 19.43,
+          "request_ms": 1495.2,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        }
+      ],
+      "published_annotations": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "rr": 1.0
+      },
+      "precision": 0.5,
+      "recall": 0.9286,
+      "rr": 1.0,
+      "latency_ms": 19.4713,
+      "request_ms": 1611.19
+    },
+    "hybrid": {
+      "queries": [
+        {
+          "query": "What can you do for your country?",
+          "judgment": "project-proposed",
+          "found": [
+            "speech"
+          ],
+          "latency_ms": 15.25,
+          "request_ms": 1424.16,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "When did Kennedy deliver his inaugural address?",
+          "judgment": "project-proposed",
+          "found": [
+            "archive"
+          ],
+          "latency_ms": 17.33,
+          "request_ms": 1385.65,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Kennedy inaugural address date and what you can do for your country",
+          "judgment": "project-proposed",
+          "found": [
+            "archive",
+            "speech"
+          ],
+          "latency_ms": 18.88,
+          "request_ms": 1404.89,
+          "precision": 1.0,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "खोज कहाँ चलती है?",
+          "judgment": "project-proposed",
+          "found": [
+            "guide"
+          ],
+          "latency_ms": 14.88,
+          "request_ms": 1308.55,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Which volcano erupted?",
+          "judgment": "project-proposed",
+          "found": [],
+          "latency_ms": 13.38,
+          "request_ms": 1507.04,
+          "precision": null,
+          "recall": null,
+          "rr": null,
+          "abstained": true
+        },
+        {
+          "query": "1900 में, पदक के स्थान पर विजेताओं को क्या प्रदान किया गया?",
+          "judgment": "published-human",
+          "found": [
+            "olympics"
+          ],
+          "latency_ms": 19.27,
+          "request_ms": 1366.3,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "In 1900, what were the winners awarded in place of medals?",
+          "judgment": "published-human",
+          "found": [
+            "olympics"
+          ],
+          "latency_ms": 20.06,
+          "request_ms": 1340.44,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        },
+        {
+          "query": "Had HEFCW done any assessment of the effect of underfunding research?",
+          "judgment": "published-human",
+          "found": [
+            "committee"
+          ],
+          "latency_ms": 20.22,
+          "request_ms": 1300.71,
+          "precision": 0.5,
+          "recall": 1.0,
+          "rr": 1.0,
+          "abstained": null
+        }
+      ],
+      "published_annotations": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "rr": 1.0
+      },
+      "precision": 0.5714,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 17.4087,
+      "request_ms": 1379.7175
+    }
+  }
+}

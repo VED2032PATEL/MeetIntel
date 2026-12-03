@@ -1,0 +1,108 @@
+{
+  "sources": [
+    {
+      "name": "speech",
+      "kind": "transcript",
+      "title": "JFK speech excerpt",
+      "text": "And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.",
+      "start_ms": 0,
+      "end_ms": 11000,
+      "provenance": "Actual Faster Whisper base CPU INT8 output, beam size 1, pinned public JFK clip in scripts/smoke_speech.py."
+    },
+    {
+      "name": "archive",
+      "kind": "document",
+      "title": "Inauguration date",
+      "text": "John F. Kennedy delivered his inaugural address on January 20, 1961, in Washington, D.C.",
+      "provenance": "MeetIntel archival note; source: https://www.jfklibrary.org/learn/about-jfk/historic-speeches/inaugural-address"
+    },
+    {
+      "name": "guide",
+      "kind": "document",
+      "title": "स्थानीय खोज",
+      "text": "मीटइंटेल में खोज आपके कंप्यूटर पर स्थानीय रूप से चलती है। दस्तावेज़ों को ढूँढने के लिए इंटरनेट की आवश्यकता नहीं है।",
+      "provenance": "Original Hindi MeetIntel operator guidance."
+    },
+    {
+      "name": "olympics",
+      "kind": "document",
+      "title": "1900 · Summer Olympics",
+      "text": "बहुत से विजेताओ को मेडल नहीं मिला उन्हे केवल कप्स और ट्रोफीस से ही संतोष करना पड़ा।",
+      "provenance": "Answer-bearing sentence from Hindi Wikipedia via MLQA v1 development set, ID 08cc31119c46d3089fb31d4d5fc1fade5ebc1c63. CC BY-SA 3.0."
+    },
+    {
+      "name": "committee",
+      "kind": "document",
+      "title": "Welsh committee · research funding",
+      "text": "Sian Gwenllian AM: Has HEFCW done any assessment to look at the effect of underfunding research, to all intents and purposes? Dr David Blaney: Not directly. We've relied on the expert assessment of people like Graeme Reid. It's sometimes more effective to have external experts making these points than us or the sector.",
+      "provenance": "QMSum Committee validation, meeting index 1, turns 102–103, original speakers. Ingested as a text transcript because this release supplies turn indices without audio timestamps."
+    }
+  ],
+  "queries": [
+    {
+      "q": "What can you do for your country?",
+      "relevant": [
+        "speech"
+      ],
+      "annotation": "Project relevance judgment; independent human review pending.",
+      "judgment": "project-proposed"
+    },
+    {
+      "q": "When did Kennedy deliver his inaugural address?",
+      "relevant": [
+        "archive"
+      ],
+      "annotation": "Project relevance judgment; independent human review pending.",
+      "judgment": "project-proposed"
+    },
+    {
+      "q": "Kennedy inaugural address date and what you can do for your country",
+      "relevant": [
+        "archive",
+        "speech"
+      ],
+      "annotation": "Project relevance judgment; independent human review pending.",
+      "judgment": "project-proposed"
+    },
+    {
+      "q": "खोज कहाँ चलती है?",
+      "relevant": [
+        "guide"
+      ],
+      "annotation": "Project relevance judgment; independent human review pending.",
+      "judgment": "project-proposed"
+    },
+    {
+      "q": "Which volcano erupted?",
+      "relevant": [],
+      "annotation": "Project relevance judgment; independent human review pending.",
+      "judgment": "project-proposed"
+    },
+    {
+      "q": "1900 में, पदक के स्थान पर विजेताओं को क्या प्रदान किया गया?",
+      "relevant": [
+        "olympics"
+      ],
+      "annotation": "MLQA human answer span; 08cc31119c46d3089fb31d4d5fc1fade5ebc1c63; context hi, question hi",
+      "answer": "कप्स और ट्रोफीस",
+      "judgment": "published-human"
+    },
+    {
+      "q": "In 1900, what were the winners awarded in place of medals?",
+      "relevant": [
+        "olympics"
+      ],
+      "annotation": "MLQA human answer span; 08cc31119c46d3089fb31d4d5fc1fade5ebc1c63; context hi, question en",
+      "answer": "कप्स और ट्रोफीस",
+      "judgment": "published-human"
+    },
+    {
+      "q": "Had HEFCW done any assessment of the effect of underfunding research?",
+      "relevant": [
+        "committee"
+      ],
+      "annotation": "QMSum human relevance span; Committee validation row 1, specific query 9, turns 102–103 (zero-based).",
+      "judgment": "published-human"
+    }
+  ]
+}
