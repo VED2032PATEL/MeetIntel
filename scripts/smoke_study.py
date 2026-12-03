@@ -10,6 +10,11 @@ def main():
     p.add_argument("--provider", choices=["ollama", "gemini"], required=True)
     p.add_argument("--authorize-google", action="store_true")
     p.add_argument("--port", type=int, default=8000)
+    p.add_argument(
+        "--knowledge",
+        action="store_true",
+        help="Verify grounded chat and mind maps with the chosen real provider.",
+    )
     a = p.parse_args()
     google = a.provider == "gemini"
     if google != a.authorize_google:
@@ -48,6 +53,62 @@ def main():
         )
         try:
             wait(row["job_id"])
+            if a.knowledge:
+                scope = {"documents": [row["id"]]}
+                cid = (
+                    c.post("/knowledge/chats", json={"scope": scope})
+                    .raise_for_status()
+                    .json()["id"]
+                )
+                try:
+                    reply = (
+                        c.post(
+                            f"/knowledge/chats/{cid}/ask",
+                            json={
+                                "question": "Water freezes at what temperature?",
+                                "mode": "keyword",
+                                "consent_documents": google,
+                            },
+                            timeout=240,
+                        )
+                        .raise_for_status()
+                        .json()
+                    )
+                    if reply["provider"] != a.provider or not reply["citations"]:
+                        raise RuntimeError(
+                            "The requested provider did not produce a grounded answer."
+                        )
+                    graph = (
+                        c.post(
+                            "/knowledge/maps",
+                            json={"scope": scope, "consent_documents": google},
+                            timeout=240,
+                        )
+                        .raise_for_status()
+                        .json()
+                    )
+                    try:
+                        if (
+                            graph["provider"] != a.provider
+                            or not graph["nodes"]
+                            or not graph["citations"]
+                        ):
+                            raise RuntimeError(
+                                "The requested provider did not produce a grounded map."
+                            )
+                        print(
+                            reply["provider"],
+                            reply["model"],
+                            len(reply["citations"]),
+                            "answer sources,",
+                            len(graph["nodes"]),
+                            "map nodes",
+                        )
+                    finally:
+                        c.delete(f"/knowledge/maps/{graph['id']}").raise_for_status()
+                finally:
+                    c.delete(f"/knowledge/chats/{cid}").raise_for_status()
+                return
             j = (
                 c.post(
                     "/study/generate",

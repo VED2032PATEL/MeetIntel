@@ -1,4 +1,5 @@
 from threading import Event, Thread
+from time import monotonic
 
 from filelock import FileLock
 from sqlalchemy import text
@@ -17,6 +18,7 @@ class Worker:
         self.thread = Thread(target=self.run, name="meetintel-worker", daemon=True)
         self.handlers = {"database_check": self.database_check}
         self.job_handlers = {}
+        self.maintenance = None
         self.transcribe = None
         self.diarize = None
         self.recover_files = None
@@ -46,9 +48,13 @@ class Worker:
                 raise ValueError("Database integrity check failed")
 
     def run(self):
+        next_check = monotonic() + 4
         while not self.stop_event.is_set():
             job = self.queue.claim()
             if job is None:
+                if self.maintenance and monotonic() >= next_check:
+                    self.maintenance()
+                    next_check = monotonic() + 5
                 self.stop_event.wait(0.3)
                 continue
             handler = self.handlers.get(job.kind)

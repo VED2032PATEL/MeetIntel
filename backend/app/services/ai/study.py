@@ -286,7 +286,7 @@ def available_local(settings):
         return False
 
 
-def call(state, provider, prompt, refs, s):
+def call(state, provider, prompt, refs, s, schema=Output):
     settings = state.settings
     for attempt in range(
         1 + min(3, settings.gemini_max_retries if provider == "gemini" else 1)
@@ -304,7 +304,7 @@ def call(state, provider, prompt, refs, s):
                         contents=prompt,
                         config=dict(
                             response_mime_type="application/json",
-                            response_json_schema=Output.model_json_schema(),
+                            response_json_schema=schema.model_json_schema(),
                             temperature=0.2,
                             max_output_tokens=4096,
                         ),
@@ -338,7 +338,7 @@ def call(state, provider, prompt, refs, s):
                             json=dict(
                                 model=settings.ollama_model,
                                 prompt=prompt,
-                                format=Output.model_json_schema(),
+                                format=schema.model_json_schema(),
                                 think=False,
                                 stream=False,
                                 keep_alive=0,
@@ -359,7 +359,7 @@ def call(state, provider, prompt, refs, s):
                     input_tokens=data.get("prompt_eval_count"),
                     output_tokens=data.get("eval_count"),
                 )
-            parsed = Output.model_validate_json(result)
+            parsed = schema.model_validate_json(result)
             usage["status"] = "success"
             return parsed, usage
         except (PolicyDenied, TranscriptionError):
