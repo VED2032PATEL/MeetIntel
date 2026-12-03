@@ -1,5 +1,20 @@
 # Development status
 
+## Phase 5 · retrieval, grounded questions and mind maps
+
+The Search workspace supports current-source keyword, semantic and hybrid retrieval, scoped conversations, cited answers and saved interactive maps. The CPU model and three retrieval modes were exercised against real source material. Edge exercised the deterministic fallback path, a document citation, an audio citation, graph selection, label editing, local Mermaid rendering, and SVG and PNG downloads.
+
+| Verification | Observed result |
+| --- | --- |
+| Prior functionality | The 81 backend tests and five frontend tests passed on the Phase 4 baseline. One of nine baseline browser tests reloaded a recording before its organization update finished. The test now waits for the saved state before reloading. |
+| Full suite | 92 backend tests, six Vitest tests and eleven Edge tests passed with the actual CPU embedding and speech models enabled. TypeScript checking and the Vite production build passed. |
+| Windows setup and storage | The running Vite process held a native npm binary open during an in-place clean install. Dependencies were restored with the lockfile and setup passed in an isolated copy with fresh frontend dependencies and a disposable database. Migration 0007 reached head and Alembic reported no schema drift. |
+| Local speech | Health and offline diagnostics responded. The public JFK clip produced 22 timed words on CPU and three finalized live captions in the smoke verification. The CUDA library `cublas64_12.dll` was unavailable. |
+| Retrieval evaluation | Eight queries over five sources used real CPU MiniLM embeddings, Unicode keyword matching, hybrid ranking and identical scopes. Three questions retain upstream human annotations. The five project-authored judgments await independent review. [Results and provenance](../benchmarks/retrieval/README.md) |
+| Provider verification | The local Ollama service and Qwen model were unavailable. No Google processing was authorized or invoked. Both generation paths use the existing structured-output providers. Separate opt-in commands assert the actual provider returned a cited answer and graph. [Run the provider checks](RETRIEVAL.md) |
+
+The real provider smoke is the remaining check for model-generated answer and graph quality on an operator's configured services.
+
 ## Phase 4 · document intelligence and generation
 
 Implemented five document formats, local text previews, attachments, immutable document revisions, cited study artifacts, structured provider calls, checkpointed processing and deterministic fallback. Documents default to local-only generation. The recording workspace links to its materials. Study tools includes lecture, meeting and general tasks, revision-aware history, citation navigation, quiz scoring, flashcards and editing.

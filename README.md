@@ -35,6 +35,16 @@ Paste the key at the **hidden prompt** and press Enter. The launcher passes it t
 
 To authorize cloud transcription, use an eligible free-tier project. Configure the following **non-secret** options in the Git-ignored `backend/.env`. Set `AI_PROVIDER=automatic`, `TRANSCRIPTION_PROVIDER=auto`, `GEMINI_FREE_TIER_CONFIRMED=true`, `ALLOW_CLOUD_PROCESSING=true` and `ALLOW_CLOUD_AUDIO=true`. Choose positive limits for `GEMINI_MAX_REQUESTS_PER_MINUTE`, `GEMINI_MAX_REQUESTS_PER_DAY` and `GEMINI_MAX_AUDIO_MINUTES_PER_DAY` after checking your project's quota. Restart, grant **Recorded audio** in Settings and confirm Google processing on the individual recording. Cloud processing stays blocked until these gates pass.
 
+## Search, assistant and mind maps
+
+Open **Search** to look up timestamps, slides, pages, tags and study notes across the local library. The **Assistant** saves source-scoped conversations. **Mind Maps** opens from Search or Study Tools and links diagram topics to their evidence. Keyword search works immediately. To enable multilingual semantic and hybrid search, run the following once after the normal Windows setup.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/download_embeddings.py
+```
+
+The backend picks up the cached model automatically. Choose **Search → Local index → Reindex library** to request a full rebuild and see progress. [Search, privacy, mind maps and evaluation](docs/RETRIEVAL.md)
+
 ## Verify
 
 Run diagnostics in a second terminal while the application is running. The test suite starts its own isolated backend for browser tests. Windows browser tests use the installed Microsoft Edge browser. Set `$env:MEETINTEL_BROWSER='chrome'` to select an installed Chrome instead.

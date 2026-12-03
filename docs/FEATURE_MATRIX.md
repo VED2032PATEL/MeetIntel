@@ -1,6 +1,6 @@
 # Feature matrix
 
-| Approved capability | Implementation through Phase 4 | User-facing availability |
+| Approved capability | Implementation through Phase 5 | User-facing availability |
 | --- | --- | --- |
 | Local workspace and offline operation | FastAPI, Vite, Windows scripts, local storage, connectivity and health | Dashboard, diagnostics and all ten routes |
 | Processing control | Persistent FIFO jobs, progress, cancellation, bounded retry, restart recovery and exclusive local workload lock | Database check, job history and eligible actions |
@@ -13,10 +13,11 @@
 | Document intelligence | Revisioned PDF, PPTX, DOCX, TXT and Markdown extraction; local OCR and optional Docling | Import, attach, detach, preview, revise and delete materials. Page-to-transcript estimates support manual corrections. |
 | Gemini and Ollama generation | Structured generation, citation validation, chunk checkpoints, revision-aware caching and extractive fallback | Source selection, English/Hindi generation, artifact history, editing, provider checks and local accounting. Actual service availability depends on configuration. |
 | Decisions, action items and deadlines | Evidence-grounded meeting artifacts and reviewable deadline phrases | Review decisions, suggestions, owners and action items. Calendar integration remains planned. |
-| Quizzes, flashcards, mind maps and Anki | Cited assessment and flashcard generation | Score quizzes, read explanations and reveal flashcards. Mind maps and Anki export remain planned. |
-| Semantic and hybrid search | FTS5 maintenance, vector storage, source identities and embedding protocol | MiniLM encoding, NumPy scoring, ranking and search UI are planned. |
-| Grounded question answering | Conversation, message and multi-source artifact citation schema | Retrieval and answer generation are planned. |
+| Quizzes, flashcards and Anki | Cited assessments and flashcard generation | Score quizzes, read explanations and reveal flashcards. Anki export remains planned. |
+| Mind maps | Structured provider output, validated trees and cross-links, revision-aware storage, bundled Mermaid | Generate, inspect sources, edit labels, collapse, pan, zoom, regenerate and export SVG or PNG. Offline source outlines are labelled. |
+| Keyword, semantic and hybrid search | English/Hindi FTS5 and Unicode fallback, pinned CPU MiniLM, persisted vectors, NumPy cosine scoring and reciprocal rank fusion | Scope by recording, document, attachment, folder or library. Follow citations and rebuild the index. |
+| Grounded question answering | Local retrieval, source-specific privacy checks, structured claims and verified supporting excerpts | Ask questions, revisit or delete conversations, inspect citations and see the actual provider or evidence-only fallback. |
 | Calendar, task integration and downloadable formats | Task/event persistence and export module boundaries | ICS, Anki, PDF and other downloads are planned. |
-| Genuine evaluation and analytics | Usage reservations and evaluation result schema | Benchmark datasets, measurements and analytics UI are planned. |
+| Genuine evaluation and analytics | Provider accounting and reproducible local retrieval benchmark | Inspect precision, recall, MRR, latency and per-query results for all three modes. The broader analytics dashboard remains planned. |
 
 Future-feature routes identify their development status. Empty library counts come from SQLite. A backend outage produces a connection error and removes unavailable data from the screen.

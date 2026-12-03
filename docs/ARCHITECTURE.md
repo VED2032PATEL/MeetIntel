@@ -1,5 +1,11 @@
 # Architecture
 
+## Retrieval, answers and maps
+
+Migration 0007 adds a revision-aware passage index, an optional FTS5 mirror, vector chunks and JSON storage for scoped conversations and validated graphs. SQLite triggers mark the corpus dirty in the same transaction as each source change. Reads synchronize against a consistent WAL snapshot. Source and folder identifiers are allocated monotonically so deleting material cannot redirect historical citations to another import. The idle worker updates the index through the existing persistent queue and exclusive workload lock.
+
+Search ranks FTS5 matches by BM25, scores local normalized embedding windows with NumPy, and fuses the two passage rankings. The assistant reuses the existing generation policy and quota accounting. Each substantive model claim must identify a supplied source and quote a substring of its context. Map generation validates a bounded single-root hierarchy plus independent cross-links. The browser creates diagram syntax from that data and rebuilds the output using an allowlist of SVG drawing elements. [Retrieval implementation and verification](RETRIEVAL.md)
+
 MeetIntel uses one FastAPI application and one foreground-managed worker thread on a single machine. The React application calls relative API paths so the browser never needs a provider credential. Default operation requires only the core Windows dependency lock.
 
 ```mermaid

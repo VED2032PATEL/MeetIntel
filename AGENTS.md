@@ -6,3 +6,5 @@ Keep the core offline and credential-free. Check current upstream SDK contracts 
 
 Serialize heavy local workloads through the worker. Preserve immutable source revision identities and timestamp or page provenance. Use versioned Alembic migrations, foreign keys and real data. Keep test doubles in tests. Run the Windows setup, tests and smoke checks in README.md before declaring a phase complete. Do not install system software, enable billing or add paid infrastructure.
 For document and study work, keep extraction local and preserve versioned page, slide and segment citations. Recheck every selected source before outbound generation. Keep optional Docling and embedding dependencies isolated. Run the document and study regression tests alongside earlier phase tests.
+
+For retrieval changes, run the local multilingual model check and preserve benchmark provenance. Keep source scopes fixed for saved conversations, recheck all selected owners before cloud requests and construct diagram syntax only from validated graph fields.

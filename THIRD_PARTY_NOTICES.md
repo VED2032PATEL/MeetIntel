@@ -19,4 +19,8 @@ Optional local speaker analysis uses [pyannote.audio](https://github.com/pyannot
 
 Phase 4 uses PyMuPDF under its open-source AGPL licensing option and defusedxml for entity-safe Office XML parsing. Optional isolated integrations use Docling and Sentence Transformers. OCR data and MiniLM weights are installed separately under their respective model terms. [PyMuPDF licensing](https://pymupdf.readthedocs.io/en/latest/about.html#license) · [defusedxml](https://github.com/tiran/defusedxml) · [Docling](https://github.com/docling-project/docling) · [Sentence Transformers](https://github.com/UKPLab/sentence-transformers) · [Tesseract language data](https://github.com/tesseract-ocr/tessdata_fast)
 
-Planned integrations include Mermaid, genanki, icalendar and fpdf2.
+Phase 5 bundles Mermaid.js (MIT) through npm. The optional CPU retrieval download uses the upstream multilingual MiniLM model (Apache-2.0), the published AVX2 quantization and tokenizer. The ONNX Runtime, Tokenizers and NumPy versions are pinned in the local AI requirements lock. [Mermaid](https://github.com/mermaid-js/mermaid) · [MiniLM model card](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)
+
+The benchmark credits the public speech excerpt, MLQA/Wikipedia (CC BY-SA 3.0) and QMSum (MIT) with source IDs and modifications in its [dataset notes](benchmarks/retrieval/README.md).
+
+Planned integrations include genanki, icalendar and fpdf2.
