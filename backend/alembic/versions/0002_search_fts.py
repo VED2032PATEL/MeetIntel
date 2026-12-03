@@ -8,6 +8,8 @@ depends_on = None
 
 
 def upgrade():
+    if not op.get_bind().exec_driver_sql("SELECT sqlite_compileoption_used('ENABLE_FTS5')").scalar():
+        return
     op.execute("CREATE VIRTUAL TABLE source_fts USING fts5(text, content='search_entries', content_rowid='id')")
     op.execute("""CREATE TRIGGER search_insert AFTER INSERT ON search_entries BEGIN
         INSERT INTO source_fts(rowid, text) VALUES (new.id, new.text); END""")
@@ -21,5 +23,5 @@ def upgrade():
 
 def downgrade():
     for trigger in ("search_update", "search_delete", "search_insert"):
-        op.execute(f"DROP TRIGGER {trigger}")
-    op.execute("DROP TABLE source_fts")
+        op.execute(f"DROP TRIGGER IF EXISTS {trigger}")
+    op.execute("DROP TABLE IF EXISTS source_fts")

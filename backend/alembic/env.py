@@ -6,7 +6,7 @@ from app.models import Base
 
 
 def include_name(name, kind, _parents):
-    return not (kind == "table" and (name == "source_fts" or name.startswith("source_fts_")))
+    return not (kind == "table" and name.startswith(("source_fts","passage_fts")))
 
 
 def run(connection):

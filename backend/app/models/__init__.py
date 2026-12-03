@@ -2,7 +2,7 @@
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, DateTime, Float, ForeignKey,
     ForeignKeyConstraint, Index, Integer, JSON, LargeBinary, String,
-    Text, UniqueConstraint, func, text,
+    Text, UniqueConstraint, event, func, text,
 )
 from sqlalchemy.orm import DeclarativeBase
 
@@ -188,6 +188,7 @@ class ArtifactSource(Base):
 
 class MindMap(Row, Base):
     __tablename__ = "mind_maps"
+    graph = Column(JSON)
     artifact_id = parent("artifacts")
     mermaid = body()
 
@@ -232,11 +233,13 @@ class Task(Row, Base):
 
 class Conversation(Row, Base):
     __tablename__ = "conversations"
+    scope = Column(JSON)
     title = label()
 
 
 class Message(Row, Base):
     __tablename__ = "messages"
+    details = Column(JSON)
     conversation_id = parent("conversations")
     artifact_id = parent("artifacts", optional=True, ondelete="SET NULL")
     role = label()
@@ -267,6 +270,48 @@ class SearchEntry(Row, Base):
     embedding = Column(LargeBinary)
     embedding_model = Column(String)
 
+
+class SourceSequence(Base):
+    """Retain source identities after deletion for saved scopes and citations."""
+    __tablename__ = "source_sequences"
+    name = Column(String, primary_key=True)
+    last_id = Column(Integer, nullable=False)
+
+
+def assign_source_id(mapper, connection, target):
+    if target.id is None:
+        target.id = connection.execute(
+            text("UPDATE source_sequences SET last_id=last_id+1 WHERE name=:table RETURNING last_id"),
+            {"table": mapper.local_table.name},
+        ).scalar_one()
+
+
+for source_class in (Recording, Document, Folder):
+    event.listen(source_class, "before_insert", assign_source_id)
+
+
+class Passage(Row, Base):
+    __tablename__ = "passages"
+    key = Column(String,unique=True,nullable=False)
+    title = label()
+    text = body()
+    kind = label()
+    locator = Column(JSON,nullable=False)
+    fingerprint = label()
+    encoded = Column(String)
+
+class PassageVector(Base):
+    __tablename__ = "passage_vectors"
+    passage_id = Column(Integer,ForeignKey("passages.id",ondelete="CASCADE"),primary_key=True)
+    part = Column(Integer,primary_key=True)
+    start = Column(Integer,nullable=False)
+    end = Column(Integer,nullable=False)
+    vector = Column(LargeBinary,nullable=False)
+
+class IndexFlag(Base):
+    __tablename__ = "retrieval_state"
+    id = Column(Integer,primary_key=True)
+    dirty = Column(Boolean,nullable=False)
 
 class ProviderUsage(Row, Base):
     __tablename__ = "provider_usage"
