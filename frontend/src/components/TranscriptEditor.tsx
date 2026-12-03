@@ -63,6 +63,10 @@ export function TranscriptEditor({
     request<typeof versions>("/recordings/" + id + "/revisions")
       .then((v) => {
         if (active) setVersions(v);
+        const revision=Number(new URLSearchParams(location.search).get("rev"));
+        if(revision>0 && revision!==tr.revision){
+          return request<Transcript>("/recordings/"+id+"/revisions/"+revision).then(result=>{if(active)setOld(result)});
+        }
       })
       .catch((e) => setMsg(e.message));
     return () => {

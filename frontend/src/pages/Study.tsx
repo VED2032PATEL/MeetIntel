@@ -71,6 +71,21 @@ const tabs: Record<string, string[]> = {
   Flashcards: ["flashcard"],
 };
 import { score } from "../services/scoring";
+function chapterMap(artifact: Artifact, index: number) {
+  const params = new URLSearchParams({
+    tab: "maps",
+    artifact: String(artifact.id),
+    chapter: String(index),
+  });
+  const links = artifact.items[index].cites.map((c) => artifact.links[c]);
+  for (const link of links) {
+    if (link.document_id) params.append("document", String(link.document_id));
+    else if (link.recording_id)
+      params.append("recording", String(link.recording_id));
+  }
+  return "/search?" + params.toString();
+}
+
 export function Study() {
   const [params] = useSearchParams(),
     [docs, setDocs] = useState<Doc[]>([]),
@@ -101,9 +116,12 @@ export function Study() {
   async function load(id: number) {
     const a = await request<Artifact>("/study/artifacts/" + id);
     setArt(a);
-    setRid(String(a.refs.find(r=>r[0]==="recording")?.[1]||""));
-    setIds(a.refs.filter(r=>r[0]==="document").map(r=>r[1]));
-    setTask(a.task);setLang(a.language);setText(false);setContent(false);
+    setRid(String(a.refs.find((r) => r[0] === "recording")?.[1] || ""));
+    setIds(a.refs.filter((r) => r[0] === "document").map((r) => r[1]));
+    setTask(a.task);
+    setLang(a.language);
+    setText(false);
+    setContent(false);
     setAnswers({});
     setReveal({});
     setEditing(-1);
@@ -178,6 +196,7 @@ export function Study() {
       <div className="page-head">
         <div>
           <h1>Study tools</h1>
+          <Link to="/search?tab=maps">Mind Maps</Link>
           <p>Build cited notes from a transcript, documents, or both.</p>
         </div>
       </div>
@@ -408,6 +427,9 @@ export function Study() {
               tabs[tab].includes(i.kind) && (
                 <article className="study-item" key={k}>
                   <small>{i.kind.replaceAll("_", " ")}</small>
+                  {i.kind === "chapter" && (
+                    <Link to={chapterMap(art, k)}>Map this chapter</Link>
+                  )}
                   {editing === k ? (
                     <>
                       <textarea

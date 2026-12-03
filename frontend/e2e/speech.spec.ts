@@ -46,12 +46,30 @@ test("local speech upload, transcript persistence and timestamp seeking", async 
   await expect(page.locator("mark")).toHaveText("नमस्ते");
   await page.getByLabel("Revision history").selectOption("1");
   await expect(page.locator("mark")).toHaveCount(0);
+  await page.goto("/search");
+  await page.getByLabel("Retrieval mode").selectOption("keyword");
+  await page.getByLabel("Source type").selectOption("transcript");
+  await page.getByLabel("Search materials").fill("नमस्ते");
+  await page.getByRole("button", { name: "Search library" }).click();
+  await page
+    .getByRole("link", { name: /Public speech playback test ·/ })
+    .click();
+  await expect(page).toHaveURL(/ms=\d+&rev=2/);
+  const seek = Number(new URL(page.url()).searchParams.get("ms")) / 1000;
+  await expect
+    .poll(() =>
+      page
+        .locator("audio")
+        .evaluate((el) => (el as HTMLAudioElement).currentTime),
+    )
+    .toBeCloseTo(seek, 2);
   await page.goto("/recordings");
   await page.getByLabel("Find a recording").fill("Public speech playback test");
   await page.getByRole("button", { name: "Organize" }).click();
   await page.getByLabel("Folder", { exact: true }).last().fill("Lectures");
   await page.getByLabel("Tags (comma separated)").fill("history, speech");
   await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText(/Lectures · history · speech/)).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Find a recording")).toHaveValue(
     "Public speech playback test",

@@ -73,3 +73,21 @@
 .media-form details .live-fields {
   padding-top: 8px;
 }
+.mind-panel:fullscreen {
+  background: white;
+  overflow: auto;
+}
+.mind-viewport {
+  height: 24rem;
+  overflow: auto;
+  border: 1px solid #cbd6df;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+.mind-drawing svg {
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+}
+.mind-panel ul { padding-left: 1.2rem; }
+.mind-panel li { margin: .35rem 0; }

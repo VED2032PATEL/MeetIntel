@@ -8,6 +8,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Settings } from "./pages/Settings";
 import { Documents } from "./pages/Documents";
 import { Study } from "./pages/Study";
+import { Knowledge } from "./pages/Knowledge";
 import "./styles.css";
 import "./live.css";
 import { Upload } from "./pages/Upload";
@@ -17,7 +18,7 @@ import { RecordingDetail } from "./pages/RecordingDetail";
 
 const planned: Record<string, string> = {
 
-  "/search": "Hybrid search and source-grounded answers",
+
 
   "/tasks": "Action items, deadlines and calendar exports",
   "/analytics": "Model evaluation and usage reports",
@@ -43,6 +44,7 @@ function App() {
     <Route path="/recordings" element={data ? <Library/> : offline}/>
     <Route path="/documents" element={data ? <Documents/> : offline}/>
     <Route path="/study-tools" element={data ? <Study/> : offline}/>
+    <Route path="/search" element={data ? <Knowledge/> : offline}/>
     {links.filter(link => planned[link.path]).map(({ path, label, icon: Icon }) => <Route path={path} key={path} element={<>
       <div className="page-head"><h1>{label}</h1></div><section className="panel empty-page"><div className="empty-symbol"><Icon size={26}/></div>
       <h2>{planned[path]}</h2><p>Planned for a later development phase.</p><Link to="/" className="panel-link">Return to dashboard</Link></section></>}/>)}
