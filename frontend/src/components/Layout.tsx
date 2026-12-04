@@ -19,7 +19,7 @@ export function Layout({ children, connection }: { children: ReactNode; connecti
   return <div className="shell">
     <a className="skip" href="#main">Skip to content</a>
     <aside className={open ? "sidebar open" : "sidebar"} id="navigation">
-      <NavLink to="/" className="brand" aria-label="MeetIntel dashboard"><img src="/mark.svg" alt="" />MeetIntel</NavLink>
+      <NavLink to="/" className="brand" aria-label="MeetIntel dashboard"><img src="/mark.svg" alt="" /><span className="wordmark">Meet<span>Intel</span></span></NavLink>
       <nav aria-label="Main navigation">{sections.map(section => <div className="nav-group" key={section.name}>
         <p>{section.name}</p>{section.links.map(({ path, label, icon: Icon }) =>
           <NavLink end to={path} key={path} onClick={() => setOpen(false)}><Icon size={18} aria-hidden="true"/>{label}</NavLink>)}

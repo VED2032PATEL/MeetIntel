@@ -14,7 +14,7 @@ test("document-only generation persists and citations open the source page", asy
       ),
     });
   await page.getByRole("button", { name: "Import documents" }).click();
-  await expect(page.getByText(/Revision 1 · completed/).first()).toBeVisible();
+  await expect(page.locator("article").filter({hasText: "p4-public.md"})).toContainText(/Revision 1 · completed/);
   await page.goto("/study-tools");
   await page.getByLabel(/p4-public.md/).check();
   await page.getByRole("button", { name: "Generate study material" }).click();

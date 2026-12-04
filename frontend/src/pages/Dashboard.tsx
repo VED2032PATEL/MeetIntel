@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import {Overview} from "../components/Overview";
 import { Activity, AudioLines, Database, FileText, HardDrive, Layers3, ListChecks, ShieldCheck } from "lucide-react";
 import type { Job, Workspace } from "../types/workspace";
 import { changeJob, runCheck } from "../services/api";
@@ -17,6 +18,7 @@ export function Dashboard({ data, act, busy }: { data: Workspace; act: Act; busy
           <strong aria-label={data[kind].total + " " + kind}>{data[kind].total}</strong></Link>;
       })}</div>
     </section>
+    <Overview change={data.jobs.map(j=>j.id+":"+j.state).join(",")}/>
     <div className="dashboard-grid">
       <section className="panel queue"><div className="panel-title"><div className="section-title"><ListChecks/><h2>Processing queue</h2></div></div>
         {data.jobs.length === 0 ? <div className="queue-empty"><div className="empty-symbol"><Layers3 size={27}/></div><h3>No processing jobs yet</h3><p>Run a database check to verify your workspace.</p></div>

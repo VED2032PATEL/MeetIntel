@@ -2,7 +2,9 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import { links } from "./components/navigation";
+import {Decks} from "./pages/Decks";
+import {Tasks} from "./pages/Tasks";
+import {UsageDashboard} from "./pages/UsageDashboard";
 import { useWorkspace } from "./hooks/useWorkspace";
 import { Dashboard } from "./pages/Dashboard";
 import { Settings } from "./pages/Settings";
@@ -16,13 +18,7 @@ import { Live } from "./pages/Live";
 import { Library } from "./pages/Library";
 import { RecordingDetail } from "./pages/RecordingDetail";
 
-const planned: Record<string, string> = {
 
-
-
-  "/tasks": "Action items, deadlines and calendar exports",
-  "/analytics": "Model evaluation and usage reports",
-};
 
 function App() {
   const { data, connection, refresh } = useWorkspace();
@@ -45,9 +41,9 @@ function App() {
     <Route path="/documents" element={data ? <Documents/> : offline}/>
     <Route path="/study-tools" element={data ? <Study/> : offline}/>
     <Route path="/search" element={data ? <Knowledge/> : offline}/>
-    {links.filter(link => planned[link.path]).map(({ path, label, icon: Icon }) => <Route path={path} key={path} element={<>
-      <div className="page-head"><h1>{label}</h1></div><section className="panel empty-page"><div className="empty-symbol"><Icon size={26}/></div>
-      <h2>{planned[path]}</h2><p>Planned for a later development phase.</p><Link to="/" className="panel-link">Return to dashboard</Link></section></>}/>)}
+    <Route path="/study-tools/decks" element={data?<Decks/>:offline}/>
+    <Route path="/tasks" element={data?<Tasks/>:offline}/>
+    <Route path="/analytics" element={data?<UsageDashboard/>:offline}/>
     <Route path="*" element={<div className="panel empty-page"><h1>Page unavailable</h1><Link to="/">Return to dashboard</Link></div>}/>
   </Routes></Layout>;
 }

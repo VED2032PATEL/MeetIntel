@@ -5,6 +5,7 @@ import { TranscriptionFields } from "../components/TranscriptionFields";
 import { ProcessingJob } from "../components/ProcessingJob";
 import { defaults, getJob, uploadRecording } from "../services/recordings";
 import type { Job } from "../types/workspace";
+import {preferences,providerChoice} from "../services/product";
 
 const extensions = ".mp3,.wav,.m4a,.flac,.ogg,.webm,.mp4,.mkv,.mov";
 export function Upload() {
@@ -21,6 +22,7 @@ export function Upload() {
   const [error, setError] = useState(""),
     [drag, setDrag] = useState(false);
   const cancel = useRef<AbortController | null>(null);
+  useEffect(()=>{let active=true;preferences().then(p=>{if(active)setOptions({...defaults,provider:providerChoice(p.transcription_provider),model:p.whisper_model,device:p.whisper_device,language:p.speech_language})}).catch(e=>setError(e.message));return()=>{active=false}},[]);
   function choose(f?: File) {
     if (!f) return;
     setFile(f);

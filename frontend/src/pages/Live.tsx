@@ -8,6 +8,7 @@ import {
 } from "../services/microphone";
 import { drafts, discard, parts, type Draft } from "../services/drafts";
 import { timecode } from "../services/recordings";
+import {preferences,providerChoice} from "../services/product";
 
 export function Live() {
   const go = useNavigate(),
@@ -37,6 +38,7 @@ export function Live() {
     [preview, setPreview] = useState("");
   const [title, setTitle] = useState("Microphone recording"),
     [final, setFinal] = useState("");
+  useEffect(()=>{let active=true;preferences().then(p=>{if(active)setOptions(o=>({...o,provider:providerChoice(p.live_transcription_provider),language:p.speech_language==="auto"?null:p.speech_language,model:p.whisper_live_model}))}).catch(()=>{});return()=>{active=false}},[]);
   const startClock = useRef(0),
     accumulated = useRef(0);
   const busy = !["idle", "preview"].includes(phase);
@@ -478,6 +480,7 @@ export function Live() {
         </div>
         <p>
           {status} {provider && " · " + provider}
+          {" · "+(phase==="recording"&&provider.toLowerCase().includes("gemini")?"Microphone streaming to Google":options.provider==="local"?"Local captions · audio stays on this device":options.live_consent?"Google streaming authorized for this session":"Cloud streaming requires consent")}
           {latency !== null &&
             " · Caption latency " + (latency / 1000).toFixed(1) + " s"}
         </p>

@@ -1,4 +1,5 @@
-import { Usage } from "../components/Usage";
+import {ProductSettings} from "../components/ProductSettings";
+import {Link} from "react-router-dom";
 import { ShieldCheck, Cpu } from "lucide-react";
 import { setGrant } from "../services/api";
 import { ProviderCleanup } from "../components/ProviderCleanup";
@@ -17,7 +18,7 @@ export function Settings({ d, act, busy }: { d: Diagnostics; act: Act; busy: boo
     })}</div></section>
     <section className="panel"><div className="panel-title"><div className="section-title"><Cpu/><h2>Runtime diagnostics</h2></div></div>
     <dl className="details">{Object.entries({"Provider mode": d.mode, Python: d.python, SQLite: d.sqlite, "Schema revision": d.revision, "Foreign keys": d.foreign_keys ? "Enforced" : "Disabled", "Gemini key": d.key_configured ? "Configured" : "Missing", "Cloud processing": d.cloud_enabled ? "Enabled" : "Disabled", "Free-tier project": d.free_tier_confirmed ? "Confirmed by operator" : "Unconfirmed", "Faster Whisper package": d.whisper_installed ? "Installed" : "Optional · absent"}).map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
-    <Usage/>
+    <ProductSettings/><Link to="/analytics">Open provider usage</Link>
     <ProviderCleanup/>
   </>;
 }

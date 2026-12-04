@@ -58,7 +58,7 @@ test("search, saved answers and exported diagrams open the selected document pag
     buffer: Buffer.from("Chlorophyll absorbs sunlight during photosynthesis."),
   });
   await page.getByRole("button", { name: "Import documents" }).click();
-  await expect(page.getByText(/Revision 1 · completed/).first()).toBeVisible();
+  await expect(page.locator("article").filter({hasText: title})).toContainText(/Revision 1 · completed/);
   await page.goto("/search");
   const source = page.getByLabel("Documents", { exact: true });
   await source.selectOption({ label: title });
