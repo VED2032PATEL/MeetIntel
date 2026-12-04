@@ -15,6 +15,9 @@ from app.api.intelligence import router as study_router
 from app.services.ai.study import generate
 from app.api.retrieval import router as retrieval_router, schedule
 from app.services.retrieval.index import index_job
+from app.api.product import restore, router as product_router
+from app.api.decks import router as decks_router
+from app.api.tasks import router as tasks_router
 from app.api.routes import router
 from app.api.recordings import router as media_router
 from app.services.transcription.jobs import execute
@@ -35,6 +38,7 @@ def create_app(settings=None):
         try:
             with FileLock(engine.url.database + ".migration.lock", timeout=30):
                 migrate(engine)
+            restore(engine, s)
             resources = ResourceManager(s.data_dir)
             worker = Worker(engine, engine.url.database, resources)
             app.state.settings = s
@@ -73,6 +77,9 @@ def create_app(settings=None):
         return await call_next(request)
 
     app.include_router(router)
+    app.include_router(product_router)
+    app.include_router(decks_router)
+    app.include_router(tasks_router)
     app.include_router(media_router)
     app.include_router(retrieval_router)
     app.include_router(document_router)

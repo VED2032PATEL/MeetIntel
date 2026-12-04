@@ -313,6 +313,7 @@ def maps(request: Request):
             dict(
                 id=m.id,
                 topic=m.graph["topic"],
+                scope=m.graph["scope"],
                 provider=m.graph["provider"],
                 outdated=outdated(db, db.get(Artifact, m.artifact_id)),
             )

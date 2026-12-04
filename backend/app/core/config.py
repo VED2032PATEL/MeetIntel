@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     max_document_size_mb: int = Field(50, gt=0)
     max_concurrent_ai_jobs: int = Field(1, ge=1, le=1)
     app_timezone: str = "Asia/Kolkata"
+    output_language: Literal["English","Hindi"] = "English"
+    speech_language: Literal["auto","en","hi"] = "auto"
     # Set only after checking the project's tier in Google AI Studio.
     gemini_free_tier_confirmed: bool = False
 
