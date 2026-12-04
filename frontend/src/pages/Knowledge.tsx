@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { request } from "../services/api";
+import { recordingChoices } from "../services/recordings";
 import {
   MindDiagram,
   Citation,
@@ -32,27 +33,31 @@ const all: Scope = {
   attached: false,
   folder_id: null,
 };
-async function recordingChoices() {
-  const rows: Choice[] = [];
-  while (true) {
-    const page = await request<Choice[]>(
-      "/catalog?limit=200&offset=" + rows.length,
-    );
-    rows.push(...page);
-    if (page.length < 200) return rows;
-  }
-}
 const slow = <T,>(path: string, body: object) =>
   request<T>("/knowledge" + path, "POST", body, 240000);
-export function Knowledge() {
+export function Knowledge({
+  embedded,
+  owner,
+}: {
+  embedded?: "chat" | "maps";
+  owner?: { kind: "recording" | "document"; id: number };
+} = {}) {
   const [params, setParams] = useSearchParams(),
-    tab = params.get("tab") || "search";
+    tab = embedded || params.get("tab") || "search";
   const [records, setRecords] = useState<Choice[]>([]),
     [docs, setDocs] = useState<Choice[]>([]),
     [scope, setScope] = useState<Scope>(() => ({
       ...all,
-      recordings: [...new Set(params.getAll("recording").map(Number))],
-      documents: [...new Set(params.getAll("document").map(Number))],
+      recordings: owner
+        ? owner.kind === "recording"
+          ? [owner.id]
+          : []
+        : [...new Set(params.getAll("recording").map(Number))],
+      documents: owner
+        ? owner.kind === "document"
+          ? [owner.id]
+          : []
+        : [...new Set(params.getAll("document").map(Number))],
     }));
   const [mode, setMode] = useState("hybrid"),
     [kind, setKind] = useState(""),
@@ -67,23 +72,47 @@ export function Knowledge() {
   const [chats, setChats] = useState<Chat[]>([]),
     [cid, selectChat] = useState(0),
     [messages, setMessages] = useState<Msg[]>([]);
-  const [maps, setMaps] = useState<{ id: number; topic: string }[]>([]),
+  const [maps, setMaps] = useState<
+      { id: number; topic: string; scope: Scope }[]
+    >([]),
     [map, setMap] = useState<MapData | null>(null);
   const [text, setText] = useState(false),
     [content, setContent] = useState(false);
   const perms = { consent_text: text, consent_documents: content };
   const refresh = () => request<Status>("/knowledge/status").then(setStatus);
   async function lists() {
-    setChats(await request<Chat[]>("/knowledge/chats"));
-    setMaps(await request<typeof maps>("/knowledge/maps"));
+    function allowed(v: { scope: Scope }) {
+      return (
+        !owner ||
+        (!v.scope.folder_id &&
+          !v.scope.attached &&
+          v.scope.recordings.length + v.scope.documents.length === 1 &&
+          (owner.kind === "document"
+            ? v.scope.documents
+            : v.scope.recordings
+          ).includes(owner.id))
+      );
+    }
+    setChats((await request<Chat[]>("/knowledge/chats")).filter(allowed));
+    setMaps((await request<typeof maps>("/knowledge/maps")).filter(allowed));
     await refresh();
   }
   useEffect(() => {
     Promise.all([
-      recordingChoices().then(setRecords),
+      recordingChoices<Choice>().then(setRecords),
       request<Choice[]>("/documents").then(setDocs),
       lists(),
-    ]).catch((e) => fail(e.message));
+    ])
+      .then(async () => {
+        if (!embedded && params.get("map")) {
+          const saved = await request<MapData>(
+            "/knowledge/maps/" + Number(params.get("map")),
+          );
+          changeScope(saved.scope);
+          setMap(saved);
+        }
+      })
+      .catch((e) => fail(e.message));
   }, []);
   useEffect(() => {
     if (status?.job && ["processing", "queued"].includes(status.job.state)) {
@@ -167,113 +196,125 @@ export function Knowledge() {
   }
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Search and knowledge</h1>
-          <p>Find evidence in your recordings and lecture materials.</p>
-        </div>
-        <Link to="/study-tools">Study tools</Link>
-      </div>
-      <nav className="actions" aria-label="Knowledge views">
-        {[
-          ["search", "Search"],
-          ["chat", "Assistant"],
-          ["maps", "Mind Maps"],
-        ].map(([id, name]) => (
-          <button
-            key={id}
-            aria-pressed={tab === id}
-            onClick={() => {
-              setParams({ tab: id });
-              fail("");
-              setNotice("");
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </nav>
+      {!embedded && (
+        <>
+          <div className="page-head">
+            <div>
+              <h1>Search and knowledge</h1>
+              <p>Find evidence in your recordings and lecture materials.</p>
+            </div>
+            <Link to="/study-tools">Study tools</Link>
+          </div>
+          <nav className="actions" aria-label="Knowledge views">
+            {[
+              ["search", "Search"],
+              ["chat", "Assistant"],
+              ["maps", "Mind Maps"],
+            ].map(([id, name]) => (
+              <button
+                key={id}
+                aria-pressed={tab === id}
+                onClick={() => {
+                  setParams({ tab: id });
+                  fail("");
+                  setNotice("");
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
       <section className="panel media-form">
-        <h2>Source scope</h2>
-        <div className="live-fields">
-          <label>
-            Recordings
-            <select
-              multiple
-              value={scope.recordings.map(String)}
-              onChange={(e) =>
-                changeScope({
-                  ...scope,
-                  recordings: Array.from(e.target.selectedOptions, (o) =>
-                    Number(o.value),
-                  ),
-                })
-              }
-            >
-              {records.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Documents
-            <select
-              multiple
-              value={scope.documents.map(String)}
-              onChange={(e) =>
-                changeScope({
-                  ...scope,
-                  documents: Array.from(e.target.selectedOptions, (o) =>
-                    Number(o.value),
-                  ),
-                })
-              }
-            >
-              {docs.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Folder
-            <select
-              value={scope.folder_id || ""}
-              onChange={(e) =>
-                changeScope({
-                  ...scope,
-                  folder_id: Number(e.target.value) || null,
-                })
-              }
-            >
-              <option value="">All folders</option>
-              {status?.folders.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <label>
-          <input
-            type="checkbox"
-            checked={scope.attached}
-            onChange={(e) =>
-              changeScope({ ...scope, attached: e.target.checked })
-            }
-          />{" "}
-          Include documents attached to selected recordings
-        </label>
-        <button onClick={() => changeScope(all)}>Use complete library</button>
+        {!embedded && (
+          <>
+            <h2>Source scope</h2>
+            <div className="live-fields">
+              <label>
+                Recordings
+                <select
+                  aria-label="Recordings"
+                  multiple
+                  value={scope.recordings.map(String)}
+                  onChange={(e) =>
+                    changeScope({
+                      ...scope,
+                      recordings: Array.from(e.target.selectedOptions, (o) =>
+                        Number(o.value),
+                      ),
+                    })
+                  }
+                >
+                  {records.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Documents
+                <select
+                  aria-label="Documents"
+                  multiple
+                  value={scope.documents.map(String)}
+                  onChange={(e) =>
+                    changeScope({
+                      ...scope,
+                      documents: Array.from(e.target.selectedOptions, (o) =>
+                        Number(o.value),
+                      ),
+                    })
+                  }
+                >
+                  {docs.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Folder
+                <select
+                  value={scope.folder_id || ""}
+                  onChange={(e) =>
+                    changeScope({
+                      ...scope,
+                      folder_id: Number(e.target.value) || null,
+                    })
+                  }
+                >
+                  <option value="">All folders</option>
+                  {status?.folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label>
+              <input
+                type="checkbox"
+                checked={scope.attached}
+                onChange={(e) =>
+                  changeScope({ ...scope, attached: e.target.checked })
+                }
+              />{" "}
+              Include documents attached to selected recordings
+            </label>
+            <button onClick={() => changeScope(all)}>
+              Use complete library
+            </button>
+          </>
+        )}
         {tab !== "maps" && (
           <label>
             Retrieval mode
@@ -308,7 +349,9 @@ export function Knowledge() {
                     "extractive_summary",
                     "chapter",
                   ].map((k) => (
-                    <option key={k} value={k}>{k.replaceAll("_"," ")}</option>
+                    <option key={k} value={k}>
+                      {k.replaceAll("_", " ")}
+                    </option>
                   ))}
                 </select>
               </label>

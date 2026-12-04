@@ -1,6 +1,15 @@
 import type { Job } from "../types/workspace";
 import { request } from "./api";
 
+export async function recordingChoices<T extends { id: number; title: string }>() {
+  const rows: T[] = [];
+  for (let offset = 0; ; offset += 200) {
+    const page = await request<T[]>("/catalog?limit=200&offset=" + offset);
+    rows.push(...page);
+    if (page.length < 200) return rows;
+  }
+}
+
 export interface Options {
   provider: "local" | "cloud" | "automatic";
   language: "auto" | "en" | "hi" | "hinglish";

@@ -1,7 +1,9 @@
 import { TranscriptEditor } from "../components/TranscriptEditor";
+import {SourceWorkspace} from "../components/SourceWorkspace";
+import {preferences,providerChoice} from "../services/product";
 import { Attached } from "./Documents";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams,useSearchParams } from "react-router-dom";
 import {
   defaults,
   getRecording,
@@ -17,9 +19,14 @@ export function RecordingDetail() {
   const id = Number(useParams().id),
     go = useNavigate(),
     player = useRef<HTMLAudioElement>(null);
+  const [params]=useSearchParams();
+  const offset=params.get("ms");
+  const jump=useCallback(()=>{const ms=Number(offset);if(offset!==null&&Number.isFinite(ms)&&ms>=0&&player.current?.readyState)player.current.currentTime=ms/1000},[offset]);
+  useEffect(jump,[jump]);
   const [row, setRow] = useState<Recording | null>(null),
     [error, setError] = useState(""),
     [options, setOptions] = useState(defaults);
+  useEffect(()=>{let active=true;preferences().then(p=>{if(active)setOptions({...defaults,provider:providerChoice(p.transcription_provider),device:p.whisper_device,model:p.whisper_model,language:p.speech_language})}).catch(e=>active&&setError(e.message));return()=>{active=false}},[]);
   const [now, setNow] = useState(0),
     [busy, setBusy] = useState(false);
   const refresh = useCallback(async () => {
@@ -74,14 +81,14 @@ export function RecordingDetail() {
           {error}
         </p>
       )}
-      <section className="panel media-form">
+      <section className="panel media-form recording-player">
         <h2>Playback</h2>
         {row.playback_available ? (
           <audio
             ref={player}
             controls
             preload="metadata"
-            onLoadedMetadata={e=>{const ms=Number(new URLSearchParams(location.search).get("ms"));if(ms>0)e.currentTarget.currentTime=ms/1000;}}
+            onLoadedMetadata={jump}
             src={`/api/recordings/${id}/playback`}
             onTimeUpdate={() =>
               setNow((player.current?.currentTime || 0) * 1000)
@@ -132,8 +139,9 @@ export function RecordingDetail() {
             </label>
           </div>
         )}
-        {job && <ProcessingJob job={job} refresh={refresh} />}
       </section>
+      {job && <ProcessingJob job={job} refresh={refresh} />}
+      <SourceWorkspace key={id} kind="recording" id={id} title={row.title} hasTranscript={!!tr}/>
       <section className="panel media-form">
         <Attached id={id}/>
         <h2>Transcript{tr && " · revision " + tr.revision}</h2>

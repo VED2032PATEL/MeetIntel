@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import {SourceWorkspace} from "../components/SourceWorkspace";
 import { request } from "../services/api";
+import { recordingChoices } from "../services/recordings";
 export interface Doc {
   id: number;
   title: string;
@@ -84,7 +86,7 @@ export function Documents() {
   }, []);
   useEffect(() => {
     refresh().catch((e) => fail(e.message));
-    request<Rec[]>("/catalog")
+    recordingChoices<Rec>()
       .then(setRecs)
       .catch((e) => fail(e.message));
   }, [refresh]);
@@ -372,6 +374,7 @@ export function Documents() {
       {page && d && (
         <section className="panel media-form">
           <h2>{d.title}</h2>
+          <SourceWorkspace key={d.id} kind="document" id={d.id} title={d.title}/>
           <div className="actions">
             <button disabled={n <= 1} onClick={() => choose(did, rev!, n - 1)}>
               Previous

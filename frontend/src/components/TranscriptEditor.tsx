@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import {useSearchParams} from "react-router-dom";
 import { request } from "../services/api";
 import {
   timecode,
@@ -47,6 +48,7 @@ export function TranscriptEditor({
   const [busy, setBusy] = useState(false);
   const [speaker, setSpeaker] = useState(""),
     [name, setName] = useState("");
+  const [params]=useSearchParams();const sourceRevision=params.get("rev");
   const selected = old || tr;
   const names = [
     ...new Set([
@@ -63,7 +65,7 @@ export function TranscriptEditor({
     request<typeof versions>("/recordings/" + id + "/revisions")
       .then((v) => {
         if (active) setVersions(v);
-        const revision=Number(new URLSearchParams(location.search).get("rev"));
+        const revision=Number(sourceRevision);
         if(revision>0 && revision!==tr.revision){
           return request<Transcript>("/recordings/"+id+"/revisions/"+revision).then(result=>{if(active)setOld(result)});
         }
@@ -72,7 +74,7 @@ export function TranscriptEditor({
     return () => {
       active = false;
     };
-  }, [id, tr.revision]);
+  }, [id, tr.revision,sourceRevision]);
   async function act(fn: () => Promise<void>) {
     setBusy(true);
     setMsg("");

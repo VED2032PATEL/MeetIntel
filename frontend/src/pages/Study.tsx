@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { request } from "../services/api";
+import { recordingChoices } from "../services/recordings";
+import { preferences } from "../services/product";
 import type { Doc, Rec } from "./Documents";
 interface Item {
   kind: string;
@@ -21,6 +23,7 @@ interface Artifact {
   language: string;
   outdated: boolean;
   edited?: boolean;
+  kinds?: string[];
   latency_seconds: number;
   fallback_reason: string | null;
   statistics: { words?: number; source_elements?: number };
@@ -30,6 +33,8 @@ interface Artifact {
     {
       document_id?: number;
       document_revision_id?: number;
+      available?: boolean;
+      revision_number?: number;
       page_number?: number;
       recording_id?: number;
       start_ms?: number;
@@ -62,6 +67,7 @@ const tabs: Record<string, string[]> = {
   Chapters: ["chapter"],
   "Action Items": [
     "action",
+    "deadline",
     "decision",
     "suggestion",
     "open_question",
@@ -91,11 +97,24 @@ export function Study() {
     [docs, setDocs] = useState<Doc[]>([]),
     [recs, setRecs] = useState<Rec[]>([]),
     [rid, setRid] = useState(params.get("recording") || ""),
-    [ids, setIds] = useState<number[]>([]);
+    [ids, setIds] = useState<number[]>(
+      params.get("document") ? [Number(params.get("document"))] : [],
+    );
   const [task, setTask] = useState("lecture"),
     [language, setLang] = useState("English"),
     [text, setText] = useState(false),
     [content, setContent] = useState(false);
+  const [collections, setCollections] = useState<{
+    decks: {
+      id: number;
+      name: string;
+      total: number;
+      due: number;
+      reviewed: number;
+    }[];
+    maps: { id: number; topic: string; provider: string }[];
+  } | null>(null);
+  const [collection, chooseCollection] = useState("All");
   const [history, setHistory] = useState<Artifact[]>([]),
     [art, setArt] = useState<Artifact | null>(null),
     [tab, setTab] = useState("Summary"),
@@ -125,15 +144,27 @@ export function Study() {
     setAnswers({});
     setReveal({});
     setEditing(-1);
-    setTab("Summary");
+    setTab(
+      collection === "Quizzes"
+        ? "Quiz"
+        : collection === "Flashcards"
+          ? "Flashcards"
+          : "Summary",
+    );
   }
   async function refresh() {
     setDocs(await request<Doc[]>("/documents"));
-    setRecs(await request<Rec[]>("/catalog"));
+    setRecs(await recordingChoices<Rec>());
     setHistory(await request<Artifact[]>("/study/artifacts"));
+    setCollections(await request("/product/study"));
   }
   useEffect(() => {
-    refresh().catch((e) => fail(e.message));
+    refresh()
+      .then(async () => {
+        if (params.get("artifact")) await load(Number(params.get("artifact")));
+        else setLang((await preferences()).output_language);
+      })
+      .catch((e) => fail(e.message));
   }, []);
   useEffect(() => {
     if (!jid) return;
@@ -196,7 +227,11 @@ export function Study() {
       <div className="page-head">
         <div>
           <h1>Study tools</h1>
-          <Link to="/search?tab=maps">Mind Maps</Link>
+          <div className="actions">
+            <Link to="/study-tools/decks">Flashcard decks and review</Link>
+            <Link to="/search?tab=maps">Mind Maps</Link>
+            <Link to="/documents">Source materials</Link>
+          </div>
           <p>Build cited notes from a transcript, documents, or both.</p>
         </div>
       </div>
@@ -308,6 +343,10 @@ export function Study() {
             />{" "}
             Allow selected extracted document text for this request
           </label>
+          <p>
+            Testing Gemini contacts Google and consumes a request from your
+            configured budget.
+          </p>
           {["ollama", "gemini"].map((p) => (
             <button
               key={p}
@@ -365,21 +404,83 @@ export function Study() {
           </p>
         )}
       </section>
+      {collections && (
+        <div className="product-grid">
+          <section className="panel media-form">
+            <h2>My decks</h2>
+            {!collections.decks.length && <p>No decks saved yet.</p>}
+            {collections.decks.map((d) => (
+              <div key={d.id}>
+                <Link to={"/study-tools/decks?deck=" + d.id}>{d.name}</Link>
+                <small>
+                  {" "}
+                  · {d.due} due · {d.reviewed}/{d.total} reviewed
+                </small>
+              </div>
+            ))}
+          </section>
+          <section className="panel media-form">
+            <h2>Saved mind maps</h2>
+            {!collections.maps.length && <p>No maps saved yet.</p>}
+            {collections.maps.map((m) => (
+              <Link key={m.id} to={"/search?tab=maps&map=" + m.id}>
+                {m.topic} · {m.provider}
+              </Link>
+            ))}
+          </section>
+        </div>
+      )}
       {history.length > 0 && (
         <section className="panel media-form">
+          <label>
+            Material collection
+            <select
+              value={collection}
+              onChange={(e) => {
+                chooseCollection(e.target.value);
+                setArt(null);
+              }}
+            >
+              {["All", "Notes", "Quizzes", "Flashcards"].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
           <label>
             Saved study material
             <select
               value={art?.id || ""}
-              onChange={(e) => void run(() => load(Number(e.target.value)))}
+              onChange={(e) =>
+                e.target.value
+                  ? void run(() => load(Number(e.target.value)))
+                  : setArt(null)
+              }
             >
               <option value="">Select an artifact</option>
-              {history.map((a) => (
-                <option value={a.id} key={a.id}>
-                  #{a.id} {a.task} · {a.provider}
-                  {a.outdated ? " · outdated" : ""}
-                </option>
-              ))}
+              {history
+                .filter(
+                  (a) =>
+                    collection === "All" ||
+                    (a.kinds || []).some((k) =>
+                      collection === "Quizzes"
+                        ? k === "quiz"
+                        : collection === "Flashcards"
+                          ? k === "flashcard"
+                          : [
+                              "notes",
+                              "revision_note",
+                              "extractive_summary",
+                              "summary",
+                              "short_summary",
+                            ].includes(k),
+                    ),
+                )
+                .map((a) => (
+                  <option value={a.id} key={a.id}>
+                    #{a.id} {a.task} · {a.provider}
+                    {a.outdated ? " · outdated" : ""}
+                  </option>
+                ))}
             </select>
           </label>
         </section>
@@ -502,6 +603,8 @@ export function Study() {
                   <div className="actions">
                     {i.cites.map((c) => {
                       const l = art.links[c];
+                      if (l?.available === false)
+                        return <span key={c}>Source removed</span>;
                       return (
                         l && (
                           <Link
@@ -509,7 +612,7 @@ export function Study() {
                             to={
                               l.document_id
                                 ? `/documents?d=${l.document_id}&r=${l.document_revision_id}&p=${l.page_number}`
-                                : `/recordings/${l.recording_id}?ms=${l.start_ms}`
+                                : `/recordings/${l.recording_id}?ms=${l.start_ms}&rev=${l.revision_number || ""}`
                             }
                           >
                             {l.document_id
@@ -537,6 +640,11 @@ export function Study() {
                   </div>
                 </article>
               ),
+          )}
+          {tab === "Flashcards" && (
+            <Link to={"/study-tools/decks?artifact=" + art.id}>
+              Select cards for a deck
+            </Link>
           )}
           {tab === "Quiz" && Object.keys(answers).length > 0 && (
             <p>
