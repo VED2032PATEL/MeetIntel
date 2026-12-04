@@ -115,4 +115,10 @@ The persisted artifact includes the task, language, source revision IDs, cited e
 
 ## Schema evolution
 
+Migration 0008 extends existing deck, card and task records. Card UUIDs determine Anki note identity. A per-card modification stamp supports same-second edits and predictable reimports. Per-deck uniqueness rules and recorded review sequence numbers protect against duplicate inserts and repeated review submissions. The internal scheduler stores UTC due times and review history. Packages and delimited files are generated in memory on explicit download.
+
+Task suggestions retain revision-specific evidence and the original date expression. A separate receipt records already imported evidence. Acceptance, completion and date confirmation are distinct fields. Calendar export validates the whole selection, uses stable task-derived UIDs and converts explicit local times through the saved timezone. Historical user-entered data remains readable after migration.
+
+Non-secret workspace preferences are restored from SQLite during startup. Provider accounting joins existing Gemini attempt records with a local Ollama generation log. The usage display distinguishes measured transfers from local quota reservations. User-facing diagnostics expose allowlisted settings. [Feature and endpoint checklist](INTEGRATION_AUDIT.md)
+
 Start from an empty database with `alembic upgrade head`. Version 0001 contains the frozen relational schema. Version 0002 installs FTS5 and its triggers. Migrations run on startup under a file lock and enable SQLite foreign keys, WAL and a busy timeout. Review generated migrations before commit, especially composite constraints and manually managed FTS objects. The storage tests exercise upgrade, downgrade, re-upgrade, source ownership and cascading index changes.

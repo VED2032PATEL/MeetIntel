@@ -6,7 +6,7 @@ MeetIntel records, transcribes and organizes lectures and meetings on Windows. P
 
 Phase 4 adds revisioned document uploads, attached lecture materials, and cited lecture, meeting and interview study artifacts. Core extraction and deterministic summaries work offline. [Document intelligence and provider setup](docs/DOCUMENT_INTELLIGENCE.md)
 
-![MeetIntel dashboard showing an empty library, processing queue and offline runtime](docs/workspace.png)
+Use **Study Tools → Flashcard decks and review** to build sourced decks, review due cards and export to desktop Anki. **Tasks** collects grounded suggestions and lets you confirm dates before downloading calendar files. Dashboard and Analytics show local activity. These integrations require no additional API keys. [Productivity and import guide](docs/PRODUCTIVITY.md) · [Interface and endpoint checklist](docs/INTEGRATION_AUDIT.md)
 
 ## Run locally
 

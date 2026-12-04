@@ -1,0 +1,26 @@
+# Interface and endpoint checklist
+
+Routes below share the `/api` prefix. Workspace mutations require the local workspace header. The browser opens downloads locally. A reference to an earlier revision includes that revision when opening the source.
+
+| Checked interface | Handler or local behavior |
+| --- | --- |
+| Dashboard, recent recordings and materials, pending jobs, upcoming tasks, review count | `GET /product/overview`, `/health`, `/diagnostics`, `/jobs`. Recent items link to their recording, artifact, task or deck view. |
+| Main navigation, mobile menu, skip link and connection indicator | React Router opens all ten primary routes. The mobile button toggles the navigation. Health and diagnostics determine connection state. |
+| Upload, drag/drop, mode, language, model, device, consent and progress | `POST /recordings`, `GET /jobs/{id}`, `POST /jobs/{id}/{action}`. Upload checks and decode errors come from the backend. |
+| Recording history, filters, sort, folders, tags, favourites, rename and delete | `GET /recordings`, `GET /catalog`, `PUT /recordings/{id}/organization`, `DELETE /recordings/{id}`. |
+| Playback, seek, speed, highlights, speaker labels, editor, revisions and subtitles | `/recordings/{id}/playback` supports byte ranges. The audio element handles speed and current time. `transcript`, `revisions`, `revisions/{number}`, `speakers/rename`, `diarization`, `transcriptions` and `subtitles/{fmt}` are recording routes. Exports use final revisions. |
+| Live microphone, device, level, timer, pause, preview, recover, save and transcribe | Browser devices, AudioWorklet, MediaRecorder and IndexedDB handle capture. `POST /live` and WebSocket `/live/{id}` carry caption state and PCM. Saving uses `POST /recordings`. A stopped caption link preserves the independent recording. |
+| Document import, replace, attach, detach, delete, extraction progress and source viewer | `POST/GET /documents`, `PATCH/DELETE /documents/{id}`, `GET /documents/{id}/revisions` and `/revisions/{rid}/pages/{number}`. Source associations use `GET/PUT /study/associations/{page_id}`. |
+| Recording and document workspace tabs | The selected owner scopes stored study material, questions, maps and tasks. Recording audio stays mounted during tab changes. Documents open page or slide text. Linked materials, decks, tasks, subtitles and diagram downloads use their respective handlers. |
+| Study source selection, generation, progress, retry, edits, notes, chapters, concepts, quizzes and flashcards | `POST /study/generate`, `GET /study/jobs/{id}`, `GET /study/artifacts`, `GET/PATCH /study/artifacts/{id}`, `GET /product/study`. Scoring and revealing answers use the saved artifact. |
+| Search mode, source filters, folders, result count, index status and rebuild | `POST /knowledge/search`, `GET /knowledge/status`, `POST /knowledge/reindex`. Result links include the underlying page or timestamp. |
+| Assistant scope, saved conversation, ask, evidence and delete | `GET/POST /knowledge/chats`, `GET/DELETE /knowledge/chats/{id}`, `POST /knowledge/chats/{id}/ask`. Empty retrieval reports insufficient evidence. |
+| Mind-map generation, selection, labels, regenerate and delete | `GET/POST /knowledge/maps` and `GET/PATCH/DELETE /knowledge/maps/{id}`. Local diagram controls handle pan, zoom, collapse, outline, fullscreen, SVG and PNG. |
+| Deck creation, selection, naming, tags, preview, card selection and editing | `GET/POST /decks`, `PATCH /decks/{id}`, `POST /decks/{id}/cards`, `POST /decks/{id}/cards/manual`, `PATCH/DELETE /decks/{id}/cards/{cid}`. Manual sourcing uses local search. |
+| Deck review, history, progress and downloads | Reveal and source/topic filters are local controls. `POST /decks/{id}/cards/{cid}/reviews` persists a review. `GET /decks/{id}/export/{fmt}` builds APKG, CSV or TSV. |
+| Task extraction, add, edit, accept, reject, complete, reopen and delete | `POST /tasks/suggestions`, `GET/POST /tasks`, `PATCH/DELETE /tasks/{id}`, `POST /tasks/{id}/state/{action}`. Original grounded evidence and the reviewed fields remain accessible. |
+| Task filters, month navigation and calendar or task export | Month, due, source and status controls filter the returned tasks. `POST /tasks/export/{fmt}` validates selection, status and date confirmation server-side before building ICS, CSV or JSON. |
+| Configuration, models, diagnostics, storage and cloud permissions | `GET/PUT /product/preferences`, `GET /product/runtime`, `/product/storage`, `/diagnostics`, `PUT /permissions/{scope}`. Source privacy is also enforced on generation. |
+| Connection tests, local accounting, database checks and cloud file cleanup | `POST /study/providers/{provider}/test`, `GET /product/usage`, `POST /jobs/database-check`, `GET /provider-files`, `POST /provider-files/{id}/delete`. Opening Settings does not initiate a Google test. |
+
+The automated checks cover actual downloads, source navigation, persisted edits, narrow-screen navigation and a real offline speech path. The import verifier opens a disposable Anki collection. Human microphone use, remote provider responses and imports into a person's calendar are separate operator checks. [Verification results](DEVELOPMENT_STATUS.md) · [Import walkthrough](PRODUCTIVITY.md)

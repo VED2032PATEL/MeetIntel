@@ -8,3 +8,5 @@ Serialize heavy local workloads through the worker. Preserve immutable source re
 For document and study work, keep extraction local and preserve versioned page, slide and segment citations. Recheck every selected source before outbound generation. Keep optional Docling and embedding dependencies isolated. Run the document and study regression tests alongside earlier phase tests.
 
 For retrieval changes, run the local multilingual model check and preserve benchmark provenance. Keep source scopes fixed for saved conversations, recheck all selected owners before cloud requests and construct diagram syntax only from validated graph fields.
+
+Preserve exported Anki note and calendar event identities across edits. Require reviewed, confirmed dates before calendar export. Keep local review scheduling independent of Anki imports. Run the package reimport verifier when changing the Anki writer and update the interface-to-endpoint checklist when a control changes.

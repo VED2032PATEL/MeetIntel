@@ -23,4 +23,4 @@ Phase 5 bundles Mermaid.js (MIT) through npm. The optional CPU retrieval downloa
 
 The benchmark credits the public speech excerpt, MLQA/Wikipedia (CC BY-SA 3.0) and QMSum (MIT) with source IDs and modifications in its [dataset notes](benchmarks/retrieval/README.md).
 
-Planned integrations include genanki, icalendar and fpdf2.
+Phase 6 generates local Anki packages with genanki (MIT) and calendar files with icalendar (BSD-2-Clause). The optional compatibility check uses the official Anki collection engine in a separate environment. [genanki](https://github.com/kerrickstaley/genanki) · [icalendar](https://github.com/collective/icalendar) · [Anki](https://github.com/ankitects/anki)

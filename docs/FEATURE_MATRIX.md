@@ -1,6 +1,6 @@
 # Feature matrix
 
-| Approved capability | Implementation through Phase 5 | User-facing availability |
+| Approved capability | Implementation through Phase 6 | User-facing availability |
 | --- | --- | --- |
 | Local workspace and offline operation | FastAPI, Vite, Windows scripts, local storage, connectivity and health | Dashboard, diagnostics and all ten routes |
 | Processing control | Persistent FIFO jobs, progress, cancellation, bounded retry, restart recovery and exclusive local workload lock | Database check, job history and eligible actions |
@@ -12,12 +12,13 @@
 | Editable transcripts and history | Immutable revisions with optimistic concurrency, segment edits and word-alignment invalidation | Search and highlight, edit, save, discard and browse earlier revisions. Download SRT, WebVTT or timestamped TXT. |
 | Document intelligence | Revisioned PDF, PPTX, DOCX, TXT and Markdown extraction; local OCR and optional Docling | Import, attach, detach, preview, revise and delete materials. Page-to-transcript estimates support manual corrections. |
 | Gemini and Ollama generation | Structured generation, citation validation, chunk checkpoints, revision-aware caching and extractive fallback | Source selection, English/Hindi generation, artifact history, editing, provider checks and local accounting. Actual service availability depends on configuration. |
-| Decisions, action items and deadlines | Evidence-grounded meeting artifacts and reviewable deadline phrases | Review decisions, suggestions, owners and action items. Calendar integration remains planned. |
-| Quizzes, flashcards and Anki | Cited assessments and flashcard generation | Score quizzes, read explanations and reveal flashcards. Anki export remains planned. |
+| Decisions, action items and deadlines | Grounded meeting actions, lecture deadlines, immutable original expressions and reviewed task records | Accept, reject, edit, complete, reopen, search by source or due date and browse a monthly calendar. |
+| Quizzes, flashcards and Anki | Cited assessments, editable sourced cards, named decks, stable note identity, local review scheduler and review history | Score quizzes, reveal answers, study by source or topic, mark known or needs review and export APKG, UTF-8 CSV or TSV. |
 | Mind maps | Structured provider output, validated trees and cross-links, revision-aware storage, bundled Mermaid | Generate, inspect sources, edit labels, collapse, pan, zoom, regenerate and export SVG or PNG. Offline source outlines are labelled. |
 | Keyword, semantic and hybrid search | English/Hindi FTS5 and Unicode fallback, pinned CPU MiniLM, persisted vectors, NumPy cosine scoring and reciprocal rank fusion | Scope by recording, document, attachment, folder or library. Follow citations and rebuild the index. |
 | Grounded question answering | Local retrieval, source-specific privacy checks, structured claims and verified supporting excerpts | Ask questions, revisit or delete conversations, inspect citations and see the actual provider or evidence-only fallback. |
-| Calendar, task integration and downloadable formats | Task/event persistence and export module boundaries | ICS, Anki, PDF and other downloads are planned. |
-| Genuine evaluation and analytics | Provider accounting and reproducible local retrieval benchmark | Inspect precision, recall, MRR, latency and per-query results for all three modes. The broader analytics dashboard remains planned. |
+| Calendar and task exports | Reviewed tasks in SQLite and local ICS, JSON and CSV generation | Export selected tasks or confirmed upcoming events, including all-day dates, timezone-aware times and optional source details. |
+| Genuine evaluation and analytics | Provider and model accounting, database-derived dashboard and reproducible retrieval benchmark | See observed attempts, successes, latency, audio, tokens and fallbacks. The benchmark reports precision, recall, MRR and query latency. |
+| Integrated source workspaces | Recording and document views share source-scoped study, assistant, map, task and export controls | Follow a citation to its saved page or timestamp. Recording playback remains available during study. |
 
-Future-feature routes identify their development status. Empty library counts come from SQLite. A backend outage produces a connection error and removes unavailable data from the screen.
+Empty library counts come from SQLite. A backend outage produces a connection error. Reports and additional downloadable formats from later phases remain outside this release.

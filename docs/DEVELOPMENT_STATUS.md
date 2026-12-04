@@ -1,5 +1,29 @@
 # Development status
 
+## Phase 6 · productivity and the integrated workspace
+
+Study Tools now includes editable sourced decks, scheduled local review and APKG, CSV and TSV downloads. Tasks supports grounded suggestions, review, completion, a monthly calendar and ICS, CSV and JSON downloads. Both the recording and document viewers expose source-scoped study material, tasks, assistant and maps. Dashboard, Settings and Analytics use persistent local data. [User guide](PRODUCTIVITY.md) · [Interface audit](INTEGRATION_AUDIT.md)
+
+| Check | Observed result on Windows |
+| --- | --- |
+| Baseline | 92 backend, six frontend and eleven browser tests passed before implementation. |
+| Regression | 99 backend tests, six Vitest tests and 13 Edge tests passed with real CPU speech and multilingual embedding checks enabled. TypeScript and the Vite production build passed. Browser coverage includes document-to-task review, downloading an all-day calendar entry, adding and reviewing a sourced card, package download, source navigation and narrow-screen layout. |
+| Setup and migration | Windows setup completed in an isolated checkout copy using a project virtual environment, a fresh npm install and a disposable database. Migration 0008 reached head. Alembic found no schema drift and pip reported no broken requirements. Tests also upgraded populated earlier deck and task rows. |
+| Audio and connectivity | The API served health, diagnostics, overview, preferences and usage. The pinned public clip produced 22 timed words with base Whisper on CPU and three finalized local live captions. This machine's CUDA path reported a missing `cublas64_12.dll`. |
+| Anki compatibility | The official Anki 25.9.2 collection engine imported an exported package and reimported an edited version. One card remained and the updated Unicode answer was present. Desktop Anki was unavailable for a graphical import. |
+| Calendar and sharing | Tests parsed ICS with icalendar, checked stable UIDs, all-day DATE values, UTC conversion and daylight-saving boundaries, and exercised ambiguous-date rejection. Third-party calendar account imports were left to the operator. |
+| Optional providers | Verification stayed local. No new live Google or Ollama generation was exercised for this phase. New productivity features need no integration credential. |
+
+Run the full Windows regression with the cached optional CPU models:
+
+```powershell
+$env:MEETINTEL_REAL_ASR = '1'
+$env:MEETINTEL_REAL_EMBEDDINGS = '1'
+.\scripts\test.ps1 -Browser
+```
+
+With the backend running, use `.\.venv\Scripts\python.exe scripts\smoke_speech.py` and `.\.venv\Scripts\python.exe scripts\smoke_live.py` for the public speech checks. [Anki engine verification and manual desktop import](PRODUCTIVITY.md)
+
 ## Phase 5 · retrieval, grounded questions and mind maps
 
 The Search workspace supports current-source keyword, semantic and hybrid retrieval, scoped conversations, cited answers and saved interactive maps. The CPU model and three retrieval modes were exercised against real source material. Edge exercised the deterministic fallback path, a document citation, an audio citation, graph selection, label editing, local Mermaid rendering, and SVG and PNG downloads.
