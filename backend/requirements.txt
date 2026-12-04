@@ -2,25 +2,33 @@ alembic==1.17.1
     # via -r backend/requirements.in
 annotated-types==0.8.0
     # via pydantic
-pymupdf==1.26.7
-defusedxml==0.7.1
-av==18.1.1
-    # via -r backend/requirements.in
 anyio==4.16.0
     # via
     #   httpx
     #   starlette
+av==18.1.1
+    # via -r backend/requirements.in
+cached-property==2.0.1
+    # via genanki
 certifi==2026.11.20
     # via
     #   httpcore
     #   httpx
+chevron==0.14.0
+    # via genanki
 click==8.5.1
     # via uvicorn
 colorama==0.4.6
     # via pytest
+defusedxml==0.7.1
+    # via -r backend/requirements.in
 fastapi==0.119.1
     # via -r backend/requirements.in
 filelock==3.20.3
+    # via -r backend/requirements.in
+frozendict==2.5.1
+    # via genanki
+genanki==0.13.1
     # via -r backend/requirements.in
 greenlet==3.5.6
     # via sqlalchemy
@@ -31,6 +39,8 @@ h11==0.16.0
 httpcore==1.0.9
     # via httpx
 httpx==0.28.1
+    # via -r backend/requirements.in
+icalendar==6.3.2
     # via -r backend/requirements.in
 idna==3.20
     # via
@@ -56,10 +66,16 @@ pydantic-settings==2.11.0
     # via -r backend/requirements.in
 pygments==2.21.0
     # via pytest
+pymupdf==1.26.7
+    # via -r backend/requirements.in
 pytest==8.4.2
     # via -r backend/requirements.in
+python-dateutil==4.0.0
+    # via icalendar
 python-dotenv==1.2.4
     # via pydantic-settings
+pyyaml==6.0.4
+    # via genanki
 sqlalchemy==2.0.44
     # via
     #   -r backend/requirements.in
@@ -80,7 +96,11 @@ typing-inspection==0.4.5
     # via
     #   pydantic
     #   pydantic-settings
-websockets==17.4
-    # via -r backend/requirements.in
+tzdata==2026.6
+    # via
+    #   icalendar
+    #   python-dateutil
 uvicorn==0.38.0
+    # via -r backend/requirements.in
+websockets==17.4
     # via -r backend/requirements.in

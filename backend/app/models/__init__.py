@@ -195,7 +195,10 @@ class MindMap(Row, Base):
 
 class Deck(Row, Base):
     __tablename__ = "decks"
+    __table_args__ = (Index("ux_decks_uid","uid",unique=True),)
     name = label()
+    uid = Column(String)
+    tags = Column(JSON)
 
 
 class Card(Row, Base):
@@ -204,6 +207,33 @@ class Card(Row, Base):
     artifact_id = parent("artifacts", optional=True, ondelete="SET NULL")
     front = body()
     back = body()
+    uid = Column(String)
+    origin = Column(String)
+    question_key = Column(String)
+    details = Column(JSON)
+    due = Column(DateTime)
+    __table_args__ = (Index("ux_cards_uid","uid",unique=True),Index("ux_card_origin","deck_id","origin",unique=True),Index("ux_card_question","deck_id","question_key",unique=True))
+
+class CardReview(Row, Base):
+    __tablename__ = "card_reviews"
+    card_id = parent("cards")
+    outcome = label()
+    due = Column(DateTime, nullable=False)
+
+class LocalGeneration(Row, Base):
+    __tablename__ = "local_generations"
+    model = label()
+    usage = Column(JSON, nullable=False)
+
+
+class Preference(Base):
+    __tablename__ = "preferences"
+    name = Column(String, primary_key=True)
+    value = Column(JSON, nullable=False)
+
+class SuggestionReceipt(Base):
+    __tablename__ = "suggestion_receipts"
+    key = Column(String, primary_key=True)
 
 
 class ActionItem(Row, Base):
@@ -225,6 +255,11 @@ class CalendarEvent(Row, Base):
 
 class Task(Row, Base):
     __tablename__ = "tasks"
+    __table_args__ = (Index("ux_tasks_uid","uid",unique=True),)
+    uid = Column(String)
+    details = Column(JSON)
+    due_day = Column(String, index=True)
+    status = Column(String, nullable=False, server_default="accepted")
     action_id = parent("action_items", optional=True, ondelete="SET NULL")
     title = label()
     due_at = Column(DateTime)
