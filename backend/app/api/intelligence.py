@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from app.api.documents import require, latest
+from app.services.integrations.sources import display_reference
 from app.models import (
     Artifact,
     Document,
@@ -86,6 +87,8 @@ def artifacts(request: Request):
                 task=a.kind,
                 provider=a.provider,
                 created_at=a.created_at,
+                refs=(a.details or {}).get("refs",[]),
+                kinds=sorted({i["kind"] for i in json.loads(a.content)}),
                 outdated=outdated(db, a),
             )
             for a in db.scalars(
@@ -104,7 +107,7 @@ def detail(aid: int, request: Request):
             raise HTTPException(404, "Study artifact unavailable.")
         return dict(
             id=a.id,
-            **a.details,
+            **dict(a.details,links={k:display_reference(db,v) for k,v in a.details.get('links',{}).items()}),
             created_at=a.created_at,
             items=json.loads(a.content),
             outdated=outdated(db, a),
